@@ -1,0 +1,6 @@
+cmake-build-debug
+build
+game/dist
+.idea
+node_modules
+.DS_Store

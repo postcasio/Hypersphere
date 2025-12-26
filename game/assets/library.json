@@ -1,0 +1,136 @@
+{
+    "assets": [
+        {
+            "id": "00000000-0000-0000-0000-000000000001",
+            "type": "Texture",
+            "path": "hdri/autumn_field_puresky_2k.htex",
+            "depends": [
+                "00000000-0000-0000-0000-000000000002"
+            ]
+        },
+        {
+            "id": "00000000-0000-0000-0000-000000000002",
+            "type": "Data",
+            "path": "hdri/autumn_field_puresky_2k.exr",
+            "depends": []
+        },
+        {
+            "id": "00000000-0000-0000-0000-000000000003",
+            "type": "Material",
+            "path": "materials/test.hmat",
+            "depends": [
+                "00000000-0000-0000-0000-000000000004"
+            ]
+        },
+        {
+            "id": "00000000-0000-0000-0000-000000000004",
+            "type": "Texture",
+            "path": "N64 Texture Pack B/Textures/Bricks.htex",
+            "depends": [
+                "00000000-0000-0000-0000-000000000005"
+            ]
+        },
+        {
+            "id": "00000000-0000-0000-0000-000000000005",
+            "type": "Data",
+            "path": "N64 Texture Pack B/Textures/Bricks.png",
+            "depends": []
+        },
+        {
+            "id": "746b9b9b-20f1-4115-9987-9bd7fb3f50d6",
+            "type": "Material",
+            "path": "materials/Untitled.hmat",
+            "depends": [
+                "00000000-0000-0000-0000-000000000004"
+            ]
+        },
+        {
+            "id": "0fe402b1-53ed-4e86-8b6a-c76d418c56f8",
+            "type": "Data",
+            "path": "Bricks097_2K-JPG/Bricks097_2K-JPG_Color.jpg",
+            "depends": []
+        },
+        {
+            "id": "d642c123-2904-4767-912b-18078c42c190",
+            "type": "Texture",
+            "path": "Bricks097_2K-JPG/Bricks097_2K-JPG_Color.htex",
+            "depends": [
+                "0fe402b1-53ed-4e86-8b6a-c76d418c56f8"
+            ]
+        },
+        {
+            "id": "f2bc1b33-3db4-43a5-a4e2-da46ef0836ef",
+            "type": "Data",
+            "path": "Bricks097_2K-JPG/Bricks097_2K-JPG_NormalGL.jpg",
+            "depends": []
+        },
+        {
+            "id": "3b050965-5aba-4aa8-ba2a-3005f274c91a",
+            "type": "Texture",
+            "path": "Bricks097_2K-JPG/Bricks097_2K-JPG_NormalGL.htex",
+            "depends": [
+                "f2bc1b33-3db4-43a5-a4e2-da46ef0836ef"
+            ]
+        },
+        {
+            "id": "4f5d2ed7-4da9-4447-89be-559a6da43c72",
+            "type": "Data",
+            "path": "Bricks097_2K-JPG/Bricks097_2K-JPG_Roughness.jpg",
+            "depends": []
+        },
+        {
+            "id": "be0c5fa2-fde0-4b0c-9662-f2a197837893",
+            "type": "Texture",
+            "path": "Bricks097_2K-JPG/Bricks097_2K-JPG_Roughness.htex",
+            "depends": [
+                "4f5d2ed7-4da9-4447-89be-559a6da43c72"
+            ]
+        },
+        {
+            "id": "bfab12e0-0ddc-4f22-8781-b673dc39ca54",
+            "type": "Data",
+            "path": "Bricks097_2K-JPG/Bricks097_2K-JPG_AmbientOcclusion.jpg",
+            "depends": []
+        },
+        {
+            "id": "9d34c5d0-cc59-4c16-b191-08f026abe259",
+            "type": "Texture",
+            "path": "Bricks097_2K-JPG/Bricks097_2K-JPG_AmbientOcclusion.htex",
+            "depends": [
+                "bfab12e0-0ddc-4f22-8781-b673dc39ca54"
+            ]
+        },
+        {
+            "id": "04c25a2a-e4d4-420a-8879-9af64132a273",
+            "type": "Data",
+            "path": "Bricks097_2K-JPG/Bricks097_2K-JPG_NormalDX.jpg",
+            "depends": []
+        },
+        {
+            "id": "1564a4ad-9551-4530-ab1a-314f68677934",
+            "type": "Texture",
+            "path": "Bricks097_2K-JPG/Bricks097_2K-JPG_NormalDX.htex",
+            "depends": [
+                "04c25a2a-e4d4-420a-8879-9af64132a273"
+            ]
+        },
+        {
+            "id": "bfd72547-8220-4b8d-a776-c12b02f46c91",
+            "type": "Material",
+            "path": "materials/grid.hmat",
+            "depends": []
+        },
+        {
+            "id": "f628d467-212b-41e1-b084-8a9d88a8f0da",
+            "type": "MaterialLibrary",
+            "path": "materials/Grid.hmlib",
+            "depends": []
+        },
+        {
+            "id": "3b8cf6d6-b17e-4ad1-b2c3-7ab5c5048fe0",
+            "type": "Material",
+            "path": "materials/GridLibraryTest.hmat",
+            "depends": []
+        }
+    ]
+}

@@ -1,0 +1,96 @@
+import type {Loader} from "./Loader";
+import {StaticMesh, type StaticMeshSubmesh} from "../StaticMesh";
+import Vector from "../../Vector";
+import type {Material} from "../Material";
+import {VertexDesc} from "../../RenderContext";
+import {AssetID} from "../AssetID";
+
+const tmpVertex = VertexDesc.create();
+
+// Top-level reusable temporary vectors to avoid allocating per-vertex
+const tmpVec3 = new Vec3();
+const tmpVec2 = new Vec2();
+
+export class AssimpStaticMeshLoader implements Loader<StaticMesh> {
+    async load(path: string): Promise<StaticMesh> {
+        const scene = await fs.readModel(path);
+
+        const vertices = new Vector();
+        const indices = new Vector();
+        const submeshes: StaticMeshSubmesh[] = [];
+        const materials: Material[] = [];
+
+        this.processNode(scene.rootNode, scene, vertices, indices, submeshes, materials);
+
+        // Build a StaticMesh from collected raw buffers. Use the input path as the mesh name.
+        return new StaticMesh({
+            name: path,
+            id: new AssetID(),
+            vertices: vertices.toArrayBuffer(),
+            indices: indices.toArrayBuffer(),
+            submeshes,
+            materials,
+        });
+    }
+
+    async processNode(node: AiNode, scene: AiScene, vertices: Vector, indices: Vector, submeshes: StaticMeshSubmesh[], materials: Material[]) {
+        for (const meshIndex of node.meshes) {
+            const mesh = scene.meshes[meshIndex];
+
+            this.processMesh(mesh!, scene, vertices, indices, submeshes, materials);
+        }
+
+        for (const child of node.children) {
+            this.processNode(child, scene, vertices, indices, submeshes, materials);
+        }
+    }
+
+    async processMesh(mesh: AiMesh, scene: AiScene, vertices: Vector, indices: Vector, submeshes: StaticMeshSubmesh[], materials: Material[]) {
+        const submesh: StaticMeshSubmesh = {
+            baseVertex: (vertices.length * 4) / VertexDesc.size,
+            baseIndex: indices.length,
+            indexCount: 0,
+            materialIndex: mesh.materialIndex,
+        };
+
+        console.log(JSON.stringify(submesh));
+
+        const srcPositions = new Float32Array(mesh.vertices);
+        const srcNormals = new Float32Array(mesh.normals);
+        const srcUVs = new Float32Array(mesh.uvs[0]!);
+        const srcUVComponentCount = mesh.uvComponentCount;
+        const srcTangents = new Float32Array(mesh.tangents);
+        const srcBitangents = new Float32Array(mesh.bitangents);
+
+        for (let i = 0; i < mesh.vertexCount; i++) {
+            tmpVec3.set(srcPositions[i * 3]!, srcPositions[i * 3 + 1]!, srcPositions[i * 3 + 2]!);
+            tmpVertex.position = tmpVec3;
+
+            tmpVec3.set(srcNormals[i * 3]!, srcNormals[i * 3 + 1]!, srcNormals[i * 3 + 2]!);
+            tmpVertex.normal = tmpVec3;
+
+            tmpVec2.set(srcUVs[i * srcUVComponentCount]!, srcUVs[i * srcUVComponentCount + 1]!);
+            tmpVertex.uv = tmpVec2;
+
+            tmpVec3.set(srcTangents[i * 3]!, srcTangents[i * 3 + 1]!, srcTangents[i * 3 + 2]!);
+            tmpVertex.tangent = tmpVec3;
+
+            tmpVec3.set(srcBitangents[i * 3]!, srcBitangents[i * 3 + 1]!, srcBitangents[i * 3 + 2]!);
+            tmpVertex.bitangent = tmpVec3;
+
+            vertices.pushStruct(tmpVertex);
+        }
+
+        let indexCount = 0;
+
+        for (const face of mesh.faces) {
+            indexCount += face.indexCount;
+
+            indices.pushArrayBuffer(face.indices.slice(0, face.indexCount * 4));
+        }
+
+        submesh.indexCount = indexCount;
+
+        submeshes.push(submesh);
+    }
+}

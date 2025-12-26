@@ -1,0 +1,2583 @@
+{
+  "name": "test.hmat",
+  "uniformsSchema": {
+    "kind": "struct",
+    "fields": {
+      "p_Color_0": {
+        "kind": "composite",
+        "label": "vec3",
+        "defaultValue": {
+          "x": 0,
+          "y": 5,
+          "z": 1
+        }
+      },
+      "p_Line_Thickness_1": {
+        "kind": "composite",
+        "label": "vec2",
+        "defaultValue": {
+          "x": 0.03999999910593033,
+          "y": 0.03999999910593033
+        }
+      },
+      "p_Scale_9": {
+        "kind": "primitive",
+        "label": "f32",
+        "defaultValue": 32
+      },
+      "p_Base_Color_19": {
+        "kind": "composite",
+        "label": "vec3",
+        "defaultValue": {
+          "x": 0.5,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "p_AO_22": {
+        "kind": "primitive",
+        "label": "f32",
+        "defaultValue": 1
+      },
+      "p_Roughness_23": {
+        "kind": "primitive",
+        "label": "f32",
+        "defaultValue": 0
+      },
+      "p_Metallic_24": {
+        "kind": "primitive",
+        "label": "f32",
+        "defaultValue": 0
+      }
+    },
+    "alignment": "std140",
+    "description": "Material Uniforms"
+  },
+  "textureUniforms": [],
+  "fragmentShader": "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FAAAAEgABQAuAAAABgAAACMAAAAYAAAASAAFAC4AAAAHAAAAIwAAABwAAABIAAUALgAAAAgAAAAjAAAAIAAAAEgABQAuAAAACQAAACMAAAAkAAAASAAFAC4AAAAKAAAAIwAAACgAAABIAAUALgAAAAsAAAAjAAAALAAAAEgABQAuAAAADAAAACMAAAAwAAAASAAFAC4AAAANAAAAIwAAADQAAABIAAUALgAAAA4AAAAjAAAAOAAAAEgABQAuAAAADwAAACMAAAA8AAAASAAFAC8AAAAAAAAAIwAAAAAAAABIAAUALwAAAAEAAAAjAAAABAAAAEgABQAvAAAAAgAAACMAAAAIAAAARwADADAAAAACAAAASAAEADAAAAAAAAAABQAAAEgABQAwAAAAAAAAAAcAAAAQAAAASAAFADAAAAAAAAAAIwAAAAAAAABIAAQAMAAAAAEAAAAFAAAASAAFADAAAAABAAAABwAAABAAAABIAAUAMAAAAAEAAAAjAAAAQAAAAEgABAAwAAAAAgAAAAUAAABIAAUAMAAAAAIAAAAHAAAAEAAAAEgABQAwAAAAAgAAACMAAACAAAAASAAEADAAAAADAAAABQAAAEgABQAwAAAAAwAAAAcAAAAQAAAASAAFADAAAAADAAAAIwAAAMAAAABIAAUAMAAAAAQAAAAjAAAAAAEAAEgABQAwAAAABQAAACMAAAAQAQAASAAFADAAAAAGAAAAIwAAABQBAABIAAUAMAAAAAcAAAAjAAAAGAEAAEgABQAwAAAACAAAACMAAAAcAQAASAAFADAAAAAJAAAAIwAAACABAABIAAUAMAAAAAoAAAAjAAAAMAEAAEgABQAwAAAACwAAACMAAABAAQAASAAFADAAAAAMAAAAIwAAAFABAABIAAUAMAAAAA0AAAAjAAAAVAEAAEgABQAwAAAADgAAACMAAABgAQAASAAFADAAAAAPAAAAIwAAAGAEAABIAAUAMAAAABAAAAAjAAAAIAUAAEgABQAwAAAAEQAAACMAAAAkBQAASAAFADAAAAASAAAAIwAAACgFAABIAAUAMAAAABMAAAAjAAAAMAUAAEgABQAwAAAAFAAAACMAAAAwCQAASAAFADAAAAAVAAAAIwAAAHAJAABHAAQAMgAAACEAAAAAAAAARwAEADIAAAAiAAAAAQAAAEcABABKAAAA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",
+  "graph": {
+    "version": 1,
+    "nextId": 174,
+    "nodes": [
+      {
+        "id": 1,
+        "nodeId": "53eacf62-c1ba-457f-a195-3977eb0cf500",
+        "name": "Output",
+        "position": [
+          2377.786865234375,
+          79.098876953125
+        ],
+        "alwaysOpen": true,
+        "attributes": [
+          {
+            "id": 2,
+            "ioType": 0,
+            "title": "Albedo",
+            "type": {
+              "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": [
+              1,
+              0,
+              1
+            ],
+            "isParameterizable": true,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": false
+          },
+          {
+            "id": 3,
+            "ioType": 0,
+            "title": "Normal",
+            "type": {
+              "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": [
+              0,
+              0,
+              1
+            ],
+            "isParameterizable": true,
+            "isParameterized": false,
+            "parameterName": "Normal",
+            "isModifiable": true,
+            "fieldOnly": false
+          },
+          {
+            "id": 4,
+            "ioType": 0,
+            "title": "ORM",
+            "type": {
+              "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": [
+              1,
+              1,
+              0
+            ],
+            "isParameterizable": true,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": false
+          }
+        ],
+        "attributeRefs": {},
+        "assetRefs": {}
+      },
+      {
+        "id": 12,
+        "nodeId": "7f3285ea-fe65-4104-a365-8e030803d3e0",
+        "name": "Texture Coordinates",
+        "position": [
+          -547,
+          39
+        ],
+        "alwaysOpen": false,
+        "attributes": [
+          {
+            "id": 13,
+            "ioType": 2,
+            "title": "Source",
+            "type": {
+              "id": "0d4afcfc-060b-4fba-b63d-9053aee8be6a",
+              "args": {
+                "id": "e22e37e1-7bbf-4206-8061-254f007d6f41"
+              }
+            },
+            "validTypes": [],
+            "value": 1,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": true
+          },
+          {
+            "id": 14,
+            "ioType": 1,
+            "title": "Value",
+            "type": {
+              "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": [
+              0,
+              0
+            ],
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          }
+        ],
+        "attributeRefs": {
+          "inputAttr": 13,
+          "outAttr": 14
+        },
+        "assetRefs": {}
+      },
+      {
+        "id": 63,
+        "nodeId": "50deceab-bde5-42e8-ac13-601ba5932140",
+        "name": "Fract",
+        "position": [
+          352,
+          122
+        ],
+        "alwaysOpen": false,
+        "attributes": [
+          {
+            "id": 64,
+            "ioType": 2,
+            "title": "Operation",
+            "type": {
+              "id": "0d4afcfc-060b-4fba-b63d-9053aee8be6a",
+              "args": {
+                "id": "3f8e18c9-a3e0-4c44-98d4-61531dadf4c2"
+              }
+            },
+            "validTypes": [],
+            "value": 13,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": true
+          },
+          {
+            "id": 65,
+            "ioType": 0,
+            "title": "A",
+            "type": {
+              "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+              "args": {}
+            },
+            "validTypes": [
+              {
+                "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+                "args": {}
+              },
+              {
+                "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+                "args": {}
+              },
+              {
+                "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+                "args": {}
+              },
+              {
+                "id": "ba290ef5-41cf-4716-8604-775ed6306c61",
+                "args": {}
+              }
+            ],
+            "value": [
+              0,
+              0
+            ],
+            "isParameterizable": true,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": false
+          },
+          {
+            "id": 67,
+            "ioType": 1,
+            "title": "Out",
+            "type": {
+              "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": [
+              0,
+              0
+            ],
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          }
+        ],
+        "attributeRefs": {
+          "operationAttr": 64,
+          "aAttr": 65,
+          "outAttr": 67
+        },
+        "assetRefs": {}
+      },
+      {
+        "id": 68,
+        "nodeId": "50deceab-bde5-42e8-ac13-601ba5932140",
+        "name": "Multiply",
+        "position": [
+          65,
+          96
+        ],
+        "alwaysOpen": false,
+        "attributes": [
+          {
+            "id": 69,
+            "ioType": 2,
+            "title": "Operation",
+            "type": {
+              "id": "0d4afcfc-060b-4fba-b63d-9053aee8be6a",
+              "args": {
+                "id": "3f8e18c9-a3e0-4c44-98d4-61531dadf4c2"
+              }
+            },
+            "validTypes": [],
+            "value": 2,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": true
+          },
+          {
+            "id": 70,
+            "ioType": 0,
+            "title": "A",
+            "type": {
+              "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+              "args": {}
+            },
+            "validTypes": [
+              {
+                "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+                "args": {}
+              },
+              {
+                "id": "9e9044e0-e3de-4e38-b5d4-16c2f4e97adb",
+                "args": {}
+              },
+              {
+                "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+                "args": {}
+              },
+              {
+                "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+                "args": {}
+              },
+              {
+                "id": "ba290ef5-41cf-4716-8604-775ed6306c61",
+                "args": {}
+              },
+              {
+                "id": "d90cabd3-4d37-47c2-a0d3-07f8c058cbac",
+                "args": {}
+              },
+              {
+                "id": "a290a779-98e2-4570-add6-62bf6818557a",
+                "args": {}
+              },
+              {
+                "id": "f96cb159-40fe-4faf-894a-b09e991b1874",
+                "args": {}
+              },
+              {
+                "id": "329dd826-5040-4a18-8d40-13e0d5df59fc",
+                "args": {}
+              },
+              {
+                "id": "881c5acc-6ffc-49ee-8b4a-7fab03b31ee7",
+                "args": {}
+              },
+              {
+                "id": "b36eef91-113e-4bc9-b8e3-7fc564c7c6ab",
+                "args": {}
+              }
+            ],
+            "value": [
+              0,
+              0
+            ],
+            "isParameterizable": true,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": false
+          },
+          {
+            "id": 71,
+            "ioType": 0,
+            "title": "B",
+            "type": {
+              "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+              "args": {}
+            },
+            "validTypes": [
+              {
+                "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+                "args": {}
+              },
+              {
+                "id": "9e9044e0-e3de-4e38-b5d4-16c2f4e97adb",
+                "args": {}
+              },
+              {
+                "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+                "args": {}
+              },
+              {
+                "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+                "args": {}
+              },
+              {
+                "id": "ba290ef5-41cf-4716-8604-775ed6306c61",
+                "args": {}
+              },
+              {
+                "id": "d90cabd3-4d37-47c2-a0d3-07f8c058cbac",
+                "args": {}
+              },
+              {
+                "id": "a290a779-98e2-4570-add6-62bf6818557a",
+                "args": {}
+              },
+              {
+                "id": "f96cb159-40fe-4faf-894a-b09e991b1874",
+                "args": {}
+              },
+              {
+                "id": "329dd826-5040-4a18-8d40-13e0d5df59fc",
+                "args": {}
+              },
+              {
+                "id": "881c5acc-6ffc-49ee-8b4a-7fab03b31ee7",
+                "args": {}
+              },
+              {
+                "id": "b36eef91-113e-4bc9-b8e3-7fc564c7c6ab",
+                "args": {}
+              }
+            ],
+            "value": 32,
+            "isParameterizable": true,
+            "isParameterized": true,
+            "parameterName": "Scale",
+            "isModifiable": true,
+            "fieldOnly": false
+          },
+          {
+            "id": 72,
+            "ioType": 1,
+            "title": "Out",
+            "type": {
+              "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": [
+              0,
+              0
+            ],
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          }
+        ],
+        "attributeRefs": {
+          "operationAttr": 69,
+          "aAttr": 70,
+          "bAttr": 71,
+          "outAttr": 72
+        },
+        "assetRefs": {}
+      },
+      {
+        "id": 73,
+        "nodeId": "50deceab-bde5-42e8-ac13-601ba5932140",
+        "name": "Step",
+        "position": [
+          858,
+          -60.99998474121094
+        ],
+        "alwaysOpen": false,
+        "attributes": [
+          {
+            "id": 74,
+            "ioType": 2,
+            "title": "Operation",
+            "type": {
+              "id": "0d4afcfc-060b-4fba-b63d-9053aee8be6a",
+              "args": {
+                "id": "3f8e18c9-a3e0-4c44-98d4-61531dadf4c2"
+              }
+            },
+            "validTypes": [],
+            "value": 22,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": true
+          },
+          {
+            "id": 75,
+            "ioType": 0,
+            "title": "A",
+            "type": {
+              "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+              "args": {}
+            },
+            "validTypes": [
+              {
+                "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+                "args": {}
+              },
+              {
+                "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+                "args": {}
+              },
+              {
+                "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+                "args": {}
+              },
+              {
+                "id": "ba290ef5-41cf-4716-8604-775ed6306c61",
+                "args": {}
+              }
+            ],
+            "value": 0,
+            "isParameterizable": true,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": false
+          },
+          {
+            "id": 76,
+            "ioType": 0,
+            "title": "B",
+            "type": {
+              "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+              "args": {}
+            },
+            "validTypes": [
+              {
+                "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+                "args": {}
+              },
+              {
+                "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+                "args": {}
+              },
+              {
+                "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+                "args": {}
+              },
+              {
+                "id": "ba290ef5-41cf-4716-8604-775ed6306c61",
+                "args": {}
+              }
+            ],
+            "value": 0,
+            "isParameterizable": true,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": false
+          },
+          {
+            "id": 77,
+            "ioType": 1,
+            "title": "Out",
+            "type": {
+              "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": 0,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          }
+        ],
+        "attributeRefs": {
+          "operationAttr": 74,
+          "aAttr": 75,
+          "bAttr": 76,
+          "outAttr": 77
+        },
+        "assetRefs": {}
+      },
+      {
+        "id": 78,
+        "nodeId": "50deceab-bde5-42e8-ac13-601ba5932140",
+        "name": "Step",
+        "position": [
+          849.1474609375,
+          220.682861328125
+        ],
+        "alwaysOpen": false,
+        "attributes": [
+          {
+            "id": 79,
+            "ioType": 2,
+            "title": "Operation",
+            "type": {
+              "id": "0d4afcfc-060b-4fba-b63d-9053aee8be6a",
+              "args": {
+                "id": "3f8e18c9-a3e0-4c44-98d4-61531dadf4c2"
+              }
+            },
+            "validTypes": [],
+            "value": 22,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": true
+          },
+          {
+            "id": 80,
+            "ioType": 0,
+            "title": "A",
+            "type": {
+              "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+              "args": {}
+            },
+            "validTypes": [
+              {
+                "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+                "args": {}
+              },
+              {
+                "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+                "args": {}
+              },
+              {
+                "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+                "args": {}
+              },
+              {
+                "id": "ba290ef5-41cf-4716-8604-775ed6306c61",
+                "args": {}
+              }
+            ],
+            "value": 0,
+            "isParameterizable": true,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": false
+          },
+          {
+            "id": 81,
+            "ioType": 0,
+            "title": "B",
+            "type": {
+              "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+              "args": {}
+            },
+            "validTypes": [
+              {
+                "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+                "args": {}
+              },
+              {
+                "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+                "args": {}
+              },
+              {
+                "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+                "args": {}
+              },
+              {
+                "id": "ba290ef5-41cf-4716-8604-775ed6306c61",
+                "args": {}
+              }
+            ],
+            "value": 0,
+            "isParameterizable": true,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": false
+          },
+          {
+            "id": 82,
+            "ioType": 1,
+            "title": "Out",
+            "type": {
+              "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": 0,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          }
+        ],
+        "attributeRefs": {
+          "operationAttr": 79,
+          "aAttr": 80,
+          "bAttr": 81,
+          "outAttr": 82
+        },
+        "assetRefs": {}
+      },
+      {
+        "id": 83,
+        "nodeId": "c6d4049b-a123-4a8f-887b-e8008bc77085",
+        "name": "Split Vec2",
+        "position": [
+          645.1474609375,
+          107.682861328125
+        ],
+        "alwaysOpen": false,
+        "attributes": [
+          {
+            "id": 84,
+            "ioType": 0,
+            "title": "Vector",
+            "type": {
+              "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+              "args": {}
+            },
+            "validTypes": [
+              {
+                "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+                "args": {}
+              },
+              {
+                "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+                "args": {}
+              },
+              {
+                "id": "ba290ef5-41cf-4716-8604-775ed6306c61",
+                "args": {}
+              },
+              {
+                "id": "d90cabd3-4d37-47c2-a0d3-07f8c058cbac",
+                "args": {}
+              },
+              {
+                "id": "a290a779-98e2-4570-add6-62bf6818557a",
+                "args": {}
+              },
+              {
+                "id": "f96cb159-40fe-4faf-894a-b09e991b1874",
+                "args": {}
+              },
+              {
+                "id": "329dd826-5040-4a18-8d40-13e0d5df59fc",
+                "args": {}
+              },
+              {
+                "id": "881c5acc-6ffc-49ee-8b4a-7fab03b31ee7",
+                "args": {}
+              },
+              {
+                "id": "b36eef91-113e-4bc9-b8e3-7fc564c7c6ab",
+                "args": {}
+              },
+              {
+                "id": "76cf4e72-4446-457e-af49-16c77742ffa1",
+                "args": {}
+              }
+            ],
+            "value": [
+              0,
+              0
+            ],
+            "isParameterizable": true,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": false
+          },
+          {
+            "id": 85,
+            "ioType": 1,
+            "title": "X",
+            "type": {
+              "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": 0,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          },
+          {
+            "id": 86,
+            "ioType": 1,
+            "title": "Y",
+            "type": {
+              "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": 0,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          }
+        ],
+        "attributeRefs": {
+          "vectorAttr": 84
+        },
+        "assetRefs": {}
+      },
+      {
+        "id": 89,
+        "nodeId": "c6d4049b-a123-4a8f-887b-e8008bc77085",
+        "name": "Split Vec2",
+        "position": [
+          482.1474609375,
+          297.682861328125
+        ],
+        "alwaysOpen": false,
+        "attributes": [
+          {
+            "id": 90,
+            "ioType": 0,
+            "title": "Vector",
+            "type": {
+              "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+              "args": {}
+            },
+            "validTypes": [
+              {
+                "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+                "args": {}
+              },
+              {
+                "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+                "args": {}
+              },
+              {
+                "id": "ba290ef5-41cf-4716-8604-775ed6306c61",
+                "args": {}
+              },
+              {
+                "id": "d90cabd3-4d37-47c2-a0d3-07f8c058cbac",
+                "args": {}
+              },
+              {
+                "id": "a290a779-98e2-4570-add6-62bf6818557a",
+                "args": {}
+              },
+              {
+                "id": "f96cb159-40fe-4faf-894a-b09e991b1874",
+                "args": {}
+              },
+              {
+                "id": "329dd826-5040-4a18-8d40-13e0d5df59fc",
+                "args": {}
+              },
+              {
+                "id": "881c5acc-6ffc-49ee-8b4a-7fab03b31ee7",
+                "args": {}
+              },
+              {
+                "id": "b36eef91-113e-4bc9-b8e3-7fc564c7c6ab",
+                "args": {}
+              },
+              {
+                "id": "76cf4e72-4446-457e-af49-16c77742ffa1",
+                "args": {}
+              }
+            ],
+            "value": [
+              0.03999999910593033,
+              0.03999999910593033
+            ],
+            "isParameterizable": true,
+            "isParameterized": true,
+            "parameterName": "Line Thickness",
+            "isModifiable": true,
+            "fieldOnly": false
+          },
+          {
+            "id": 91,
+            "ioType": 1,
+            "title": "X",
+            "type": {
+              "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": 0,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          },
+          {
+            "id": 92,
+            "ioType": 1,
+            "title": "Y",
+            "type": {
+              "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": 0,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          }
+        ],
+        "attributeRefs": {
+          "vectorAttr": 90
+        },
+        "assetRefs": {}
+      },
+      {
+        "id": 93,
+        "nodeId": "50deceab-bde5-42e8-ac13-601ba5932140",
+        "name": "Multiply",
+        "position": [
+          1168,
+          -69
+        ],
+        "alwaysOpen": false,
+        "attributes": [
+          {
+            "id": 94,
+            "ioType": 2,
+            "title": "Operation",
+            "type": {
+              "id": "0d4afcfc-060b-4fba-b63d-9053aee8be6a",
+              "args": {
+                "id": "3f8e18c9-a3e0-4c44-98d4-61531dadf4c2"
+              }
+            },
+            "validTypes": [],
+            "value": 2,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": true
+          },
+          {
+            "id": 95,
+            "ioType": 0,
+            "title": "A",
+            "type": {
+              "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+              "args": {}
+            },
+            "validTypes": [
+              {
+                "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+                "args": {}
+              },
+              {
+                "id": "9e9044e0-e3de-4e38-b5d4-16c2f4e97adb",
+                "args": {}
+              },
+              {
+                "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+                "args": {}
+              },
+              {
+                "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+                "args": {}
+              },
+              {
+                "id": "ba290ef5-41cf-4716-8604-775ed6306c61",
+                "args": {}
+              },
+              {
+                "id": "d90cabd3-4d37-47c2-a0d3-07f8c058cbac",
+                "args": {}
+              },
+              {
+                "id": "a290a779-98e2-4570-add6-62bf6818557a",
+                "args": {}
+              },
+              {
+                "id": "f96cb159-40fe-4faf-894a-b09e991b1874",
+                "args": {}
+              },
+              {
+                "id": "329dd826-5040-4a18-8d40-13e0d5df59fc",
+                "args": {}
+              },
+              {
+                "id": "881c5acc-6ffc-49ee-8b4a-7fab03b31ee7",
+                "args": {}
+              },
+              {
+                "id": "b36eef91-113e-4bc9-b8e3-7fc564c7c6ab",
+                "args": {}
+              }
+            ],
+            "value": 0,
+            "isParameterizable": true,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": false
+          },
+          {
+            "id": 96,
+            "ioType": 0,
+            "title": "B",
+            "type": {
+              "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+              "args": {}
+            },
+            "validTypes": [
+              {
+                "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+                "args": {}
+              },
+              {
+                "id": "9e9044e0-e3de-4e38-b5d4-16c2f4e97adb",
+                "args": {}
+              },
+              {
+                "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+                "args": {}
+              },
+              {
+                "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+                "args": {}
+              },
+              {
+                "id": "ba290ef5-41cf-4716-8604-775ed6306c61",
+                "args": {}
+              },
+              {
+                "id": "d90cabd3-4d37-47c2-a0d3-07f8c058cbac",
+                "args": {}
+              },
+              {
+                "id": "a290a779-98e2-4570-add6-62bf6818557a",
+                "args": {}
+              },
+              {
+                "id": "f96cb159-40fe-4faf-894a-b09e991b1874",
+                "args": {}
+              },
+              {
+                "id": "329dd826-5040-4a18-8d40-13e0d5df59fc",
+                "args": {}
+              },
+              {
+                "id": "881c5acc-6ffc-49ee-8b4a-7fab03b31ee7",
+                "args": {}
+              },
+              {
+                "id": "b36eef91-113e-4bc9-b8e3-7fc564c7c6ab",
+                "args": {}
+              }
+            ],
+            "value": 0,
+            "isParameterizable": true,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": false
+          },
+          {
+            "id": 97,
+            "ioType": 1,
+            "title": "Out",
+            "type": {
+              "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": 0,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          }
+        ],
+        "attributeRefs": {
+          "operationAttr": 94,
+          "aAttr": 95,
+          "bAttr": 96,
+          "outAttr": 97
+        },
+        "assetRefs": {}
+      },
+      {
+        "id": 98,
+        "nodeId": "50deceab-bde5-42e8-ac13-601ba5932140",
+        "name": "Subtract",
+        "position": [
+          1459.636474609375,
+          -73.31805419921875
+        ],
+        "alwaysOpen": false,
+        "attributes": [
+          {
+            "id": 99,
+            "ioType": 2,
+            "title": "Operation",
+            "type": {
+              "id": "0d4afcfc-060b-4fba-b63d-9053aee8be6a",
+              "args": {
+                "id": "3f8e18c9-a3e0-4c44-98d4-61531dadf4c2"
+              }
+            },
+            "validTypes": [],
+            "value": 1,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": true
+          },
+          {
+            "id": 100,
+            "ioType": 0,
+            "title": "A",
+            "type": {
+              "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+              "args": {}
+            },
+            "validTypes": [
+              {
+                "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+                "args": {}
+              },
+              {
+                "id": "9e9044e0-e3de-4e38-b5d4-16c2f4e97adb",
+                "args": {}
+              },
+              {
+                "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+                "args": {}
+              },
+              {
+                "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+                "args": {}
+              },
+              {
+                "id": "ba290ef5-41cf-4716-8604-775ed6306c61",
+                "args": {}
+              },
+              {
+                "id": "d90cabd3-4d37-47c2-a0d3-07f8c058cbac",
+                "args": {}
+              },
+              {
+                "id": "a290a779-98e2-4570-add6-62bf6818557a",
+                "args": {}
+              },
+              {
+                "id": "f96cb159-40fe-4faf-894a-b09e991b1874",
+                "args": {}
+              },
+              {
+                "id": "329dd826-5040-4a18-8d40-13e0d5df59fc",
+                "args": {}
+              },
+              {
+                "id": "881c5acc-6ffc-49ee-8b4a-7fab03b31ee7",
+                "args": {}
+              },
+              {
+                "id": "b36eef91-113e-4bc9-b8e3-7fc564c7c6ab",
+                "args": {}
+              }
+            ],
+            "value": 1,
+            "isParameterizable": true,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": false
+          },
+          {
+            "id": 101,
+            "ioType": 0,
+            "title": "B",
+            "type": {
+              "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+              "args": {}
+            },
+            "validTypes": [
+              {
+                "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+                "args": {}
+              },
+              {
+                "id": "9e9044e0-e3de-4e38-b5d4-16c2f4e97adb",
+                "args": {}
+              },
+              {
+                "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+                "args": {}
+              },
+              {
+                "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+                "args": {}
+              },
+              {
+                "id": "ba290ef5-41cf-4716-8604-775ed6306c61",
+                "args": {}
+              },
+              {
+                "id": "d90cabd3-4d37-47c2-a0d3-07f8c058cbac",
+                "args": {}
+              },
+              {
+                "id": "a290a779-98e2-4570-add6-62bf6818557a",
+                "args": {}
+              },
+              {
+                "id": "f96cb159-40fe-4faf-894a-b09e991b1874",
+                "args": {}
+              },
+              {
+                "id": "329dd826-5040-4a18-8d40-13e0d5df59fc",
+                "args": {}
+              },
+              {
+                "id": "881c5acc-6ffc-49ee-8b4a-7fab03b31ee7",
+                "args": {}
+              },
+              {
+                "id": "b36eef91-113e-4bc9-b8e3-7fc564c7c6ab",
+                "args": {}
+              }
+            ],
+            "value": 0,
+            "isParameterizable": true,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": false
+          },
+          {
+            "id": 102,
+            "ioType": 1,
+            "title": "Out",
+            "type": {
+              "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": 0,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          }
+        ],
+        "attributeRefs": {
+          "operationAttr": 99,
+          "aAttr": 100,
+          "bAttr": 101,
+          "outAttr": 102
+        },
+        "assetRefs": {}
+      },
+      {
+        "id": 108,
+        "nodeId": "50deceab-bde5-42e8-ac13-601ba5932140",
+        "name": "Add",
+        "position": [
+          1719.6630859375,
+          -59.712158203125
+        ],
+        "alwaysOpen": false,
+        "attributes": [
+          {
+            "id": 109,
+            "ioType": 2,
+            "title": "Operation",
+            "type": {
+              "id": "0d4afcfc-060b-4fba-b63d-9053aee8be6a",
+              "args": {
+                "id": "3f8e18c9-a3e0-4c44-98d4-61531dadf4c2"
+              }
+            },
+            "validTypes": [],
+            "value": 2,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": true
+          },
+          {
+            "id": 110,
+            "ioType": 0,
+            "title": "A",
+            "type": {
+              "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+              "args": {}
+            },
+            "validTypes": [
+              {
+                "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+                "args": {}
+              },
+              {
+                "id": "9e9044e0-e3de-4e38-b5d4-16c2f4e97adb",
+                "args": {}
+              },
+              {
+                "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+                "args": {}
+              },
+              {
+                "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+                "args": {}
+              },
+              {
+                "id": "ba290ef5-41cf-4716-8604-775ed6306c61",
+                "args": {}
+              },
+              {
+                "id": "d90cabd3-4d37-47c2-a0d3-07f8c058cbac",
+                "args": {}
+              },
+              {
+                "id": "a290a779-98e2-4570-add6-62bf6818557a",
+                "args": {}
+              },
+              {
+                "id": "f96cb159-40fe-4faf-894a-b09e991b1874",
+                "args": {}
+              },
+              {
+                "id": "329dd826-5040-4a18-8d40-13e0d5df59fc",
+                "args": {}
+              },
+              {
+                "id": "881c5acc-6ffc-49ee-8b4a-7fab03b31ee7",
+                "args": {}
+              },
+              {
+                "id": "b36eef91-113e-4bc9-b8e3-7fc564c7c6ab",
+                "args": {}
+              }
+            ],
+            "value": [
+              0,
+              5,
+              1
+            ],
+            "isParameterizable": true,
+            "isParameterized": true,
+            "parameterName": "Color",
+            "isModifiable": true,
+            "fieldOnly": false
+          },
+          {
+            "id": 111,
+            "ioType": 0,
+            "title": "B",
+            "type": {
+              "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+              "args": {}
+            },
+            "validTypes": [
+              {
+                "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+                "args": {}
+              },
+              {
+                "id": "9e9044e0-e3de-4e38-b5d4-16c2f4e97adb",
+                "args": {}
+              },
+              {
+                "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+                "args": {}
+              },
+              {
+                "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+                "args": {}
+              },
+              {
+                "id": "ba290ef5-41cf-4716-8604-775ed6306c61",
+                "args": {}
+              },
+              {
+                "id": "d90cabd3-4d37-47c2-a0d3-07f8c058cbac",
+                "args": {}
+              },
+              {
+                "id": "a290a779-98e2-4570-add6-62bf6818557a",
+                "args": {}
+              },
+              {
+                "id": "f96cb159-40fe-4faf-894a-b09e991b1874",
+                "args": {}
+              },
+              {
+                "id": "329dd826-5040-4a18-8d40-13e0d5df59fc",
+                "args": {}
+              },
+              {
+                "id": "881c5acc-6ffc-49ee-8b4a-7fab03b31ee7",
+                "args": {}
+              },
+              {
+                "id": "b36eef91-113e-4bc9-b8e3-7fc564c7c6ab",
+                "args": {}
+              }
+            ],
+            "value": 0,
+            "isParameterizable": true,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": false
+          },
+          {
+            "id": 112,
+            "ioType": 1,
+            "title": "Out",
+            "type": {
+              "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": [
+              0,
+              0,
+              0
+            ],
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          }
+        ],
+        "attributeRefs": {
+          "operationAttr": 109,
+          "aAttr": 110,
+          "bAttr": 111,
+          "outAttr": 112
+        },
+        "assetRefs": {}
+      },
+      {
+        "id": 113,
+        "nodeId": "50deceab-bde5-42e8-ac13-601ba5932140",
+        "name": "Add",
+        "position": [
+          2016,
+          -71
+        ],
+        "alwaysOpen": false,
+        "attributes": [
+          {
+            "id": 114,
+            "ioType": 2,
+            "title": "Operation",
+            "type": {
+              "id": "0d4afcfc-060b-4fba-b63d-9053aee8be6a",
+              "args": {
+                "id": "3f8e18c9-a3e0-4c44-98d4-61531dadf4c2"
+              }
+            },
+            "validTypes": [],
+            "value": 0,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": true
+          },
+          {
+            "id": 115,
+            "ioType": 0,
+            "title": "A",
+            "type": {
+              "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+              "args": {}
+            },
+            "validTypes": [
+              {
+                "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+                "args": {}
+              },
+              {
+                "id": "9e9044e0-e3de-4e38-b5d4-16c2f4e97adb",
+                "args": {}
+              },
+              {
+                "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+                "args": {}
+              },
+              {
+                "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+                "args": {}
+              },
+              {
+                "id": "ba290ef5-41cf-4716-8604-775ed6306c61",
+                "args": {}
+              },
+              {
+                "id": "d90cabd3-4d37-47c2-a0d3-07f8c058cbac",
+                "args": {}
+              },
+              {
+                "id": "a290a779-98e2-4570-add6-62bf6818557a",
+                "args": {}
+              },
+              {
+                "id": "f96cb159-40fe-4faf-894a-b09e991b1874",
+                "args": {}
+              },
+              {
+                "id": "329dd826-5040-4a18-8d40-13e0d5df59fc",
+                "args": {}
+              },
+              {
+                "id": "881c5acc-6ffc-49ee-8b4a-7fab03b31ee7",
+                "args": {}
+              },
+              {
+                "id": "b36eef91-113e-4bc9-b8e3-7fc564c7c6ab",
+                "args": {}
+              }
+            ],
+            "value": [
+              0,
+              0,
+              0
+            ],
+            "isParameterizable": true,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": false
+          },
+          {
+            "id": 116,
+            "ioType": 0,
+            "title": "B",
+            "type": {
+              "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+              "args": {}
+            },
+            "validTypes": [
+              {
+                "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+                "args": {}
+              },
+              {
+                "id": "9e9044e0-e3de-4e38-b5d4-16c2f4e97adb",
+                "args": {}
+              },
+              {
+                "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+                "args": {}
+              },
+              {
+                "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+                "args": {}
+              },
+              {
+                "id": "ba290ef5-41cf-4716-8604-775ed6306c61",
+                "args": {}
+              },
+              {
+                "id": "d90cabd3-4d37-47c2-a0d3-07f8c058cbac",
+                "args": {}
+              },
+              {
+                "id": "a290a779-98e2-4570-add6-62bf6818557a",
+                "args": {}
+              },
+              {
+                "id": "f96cb159-40fe-4faf-894a-b09e991b1874",
+                "args": {}
+              },
+              {
+                "id": "329dd826-5040-4a18-8d40-13e0d5df59fc",
+                "args": {}
+              },
+              {
+                "id": "881c5acc-6ffc-49ee-8b4a-7fab03b31ee7",
+                "args": {}
+              },
+              {
+                "id": "b36eef91-113e-4bc9-b8e3-7fc564c7c6ab",
+                "args": {}
+              }
+            ],
+            "value": [
+              0.5,
+              1,
+              1
+            ],
+            "isParameterizable": true,
+            "isParameterized": true,
+            "parameterName": "Base Color",
+            "isModifiable": true,
+            "fieldOnly": false
+          },
+          {
+            "id": 117,
+            "ioType": 1,
+            "title": "Out",
+            "type": {
+              "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": [
+              0,
+              0,
+              0
+            ],
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          }
+        ],
+        "attributeRefs": {
+          "operationAttr": 114,
+          "aAttr": 115,
+          "bAttr": 116,
+          "outAttr": 117
+        },
+        "assetRefs": {}
+      },
+      {
+        "id": 118,
+        "nodeId": "1d7ba94b-bd20-4e32-bc83-36842a47fc15",
+        "name": "Make Vec3",
+        "position": [
+          2008.6572265625,
+          193.2457275390625
+        ],
+        "alwaysOpen": false,
+        "attributes": [
+          {
+            "id": 119,
+            "ioType": 1,
+            "title": "Vector",
+            "type": {
+              "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+              "args": {}
+            },
+            "validTypes": [
+              {
+                "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+                "args": {}
+              },
+              {
+                "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+                "args": {}
+              },
+              {
+                "id": "ba290ef5-41cf-4716-8604-775ed6306c61",
+                "args": {}
+              },
+              {
+                "id": "d90cabd3-4d37-47c2-a0d3-07f8c058cbac",
+                "args": {}
+              },
+              {
+                "id": "a290a779-98e2-4570-add6-62bf6818557a",
+                "args": {}
+              },
+              {
+                "id": "f96cb159-40fe-4faf-894a-b09e991b1874",
+                "args": {}
+              },
+              {
+                "id": "329dd826-5040-4a18-8d40-13e0d5df59fc",
+                "args": {}
+              },
+              {
+                "id": "881c5acc-6ffc-49ee-8b4a-7fab03b31ee7",
+                "args": {}
+              },
+              {
+                "id": "b36eef91-113e-4bc9-b8e3-7fc564c7c6ab",
+                "args": {}
+              },
+              {
+                "id": "76cf4e72-4446-457e-af49-16c77742ffa1",
+                "args": {}
+              }
+            ],
+            "value": [
+              0,
+              0,
+              0
+            ],
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          },
+          {
+            "id": 120,
+            "ioType": 0,
+            "title": "X",
+            "type": {
+              "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": 1,
+            "isParameterizable": true,
+            "isParameterized": true,
+            "parameterName": "AO",
+            "isModifiable": true,
+            "fieldOnly": false
+          },
+          {
+            "id": 121,
+            "ioType": 0,
+            "title": "Y",
+            "type": {
+              "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": 0,
+            "isParameterizable": true,
+            "isParameterized": true,
+            "parameterName": "Roughness",
+            "isModifiable": true,
+            "fieldOnly": false
+          },
+          {
+            "id": 122,
+            "ioType": 0,
+            "title": "Z",
+            "type": {
+              "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": 0,
+            "isParameterizable": true,
+            "isParameterized": true,
+            "parameterName": "Metallic",
+            "isModifiable": true,
+            "fieldOnly": false
+          }
+        ],
+        "attributeRefs": {
+          "vectorAttr": 119
+        },
+        "assetRefs": {}
+      },
+      {
+        "id": 123,
+        "nodeId": "7f3285ea-fe65-4104-a365-8e030803d3e0",
+        "name": "Scene Buffer",
+        "position": [
+          -1118,
+          196
+        ],
+        "alwaysOpen": false,
+        "attributes": [
+          {
+            "id": 124,
+            "ioType": 2,
+            "title": "Source",
+            "type": {
+              "id": "0d4afcfc-060b-4fba-b63d-9053aee8be6a",
+              "args": {
+                "id": "e22e37e1-7bbf-4206-8061-254f007d6f41"
+              }
+            },
+            "validTypes": [],
+            "value": 4,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": true
+          },
+          {
+            "id": 125,
+            "ioType": 1,
+            "title": "Value",
+            "type": {
+              "id": "33963088-4557-4ed6-8955-9926b96614d6",
+              "args": {
+                "id": "45fa7ae4-819b-44fd-8d19-cbc139c41a47"
+              }
+            },
+            "validTypes": [],
+            "value": null,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          }
+        ],
+        "attributeRefs": {
+          "inputAttr": 124,
+          "outAttr": 125
+        },
+        "assetRefs": {}
+      },
+      {
+        "id": 145,
+        "nodeId": "50deceab-bde5-42e8-ac13-601ba5932140",
+        "name": "Multiply",
+        "position": [
+          -557,
+          197
+        ],
+        "alwaysOpen": false,
+        "attributes": [
+          {
+            "id": 146,
+            "ioType": 2,
+            "title": "Operation",
+            "type": {
+              "id": "0d4afcfc-060b-4fba-b63d-9053aee8be6a",
+              "args": {
+                "id": "3f8e18c9-a3e0-4c44-98d4-61531dadf4c2"
+              }
+            },
+            "validTypes": [],
+            "value": 2,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": true
+          },
+          {
+            "id": 147,
+            "ioType": 0,
+            "title": "A",
+            "type": {
+              "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+              "args": {}
+            },
+            "validTypes": [
+              {
+                "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+                "args": {}
+              },
+              {
+                "id": "9e9044e0-e3de-4e38-b5d4-16c2f4e97adb",
+                "args": {}
+              },
+              {
+                "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+                "args": {}
+              },
+              {
+                "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+                "args": {}
+              },
+              {
+                "id": "ba290ef5-41cf-4716-8604-775ed6306c61",
+                "args": {}
+              },
+              {
+                "id": "d90cabd3-4d37-47c2-a0d3-07f8c058cbac",
+                "args": {}
+              },
+              {
+                "id": "a290a779-98e2-4570-add6-62bf6818557a",
+                "args": {}
+              },
+              {
+                "id": "f96cb159-40fe-4faf-894a-b09e991b1874",
+                "args": {}
+              },
+              {
+                "id": "329dd826-5040-4a18-8d40-13e0d5df59fc",
+                "args": {}
+              },
+              {
+                "id": "881c5acc-6ffc-49ee-8b4a-7fab03b31ee7",
+                "args": {}
+              },
+              {
+                "id": "b36eef91-113e-4bc9-b8e3-7fc564c7c6ab",
+                "args": {}
+              }
+            ],
+            "value": 0,
+            "isParameterizable": true,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": false
+          },
+          {
+            "id": 148,
+            "ioType": 0,
+            "title": "B",
+            "type": {
+              "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+              "args": {}
+            },
+            "validTypes": [
+              {
+                "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+                "args": {}
+              },
+              {
+                "id": "9e9044e0-e3de-4e38-b5d4-16c2f4e97adb",
+                "args": {}
+              },
+              {
+                "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+                "args": {}
+              },
+              {
+                "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+                "args": {}
+              },
+              {
+                "id": "ba290ef5-41cf-4716-8604-775ed6306c61",
+                "args": {}
+              },
+              {
+                "id": "d90cabd3-4d37-47c2-a0d3-07f8c058cbac",
+                "args": {}
+              },
+              {
+                "id": "a290a779-98e2-4570-add6-62bf6818557a",
+                "args": {}
+              },
+              {
+                "id": "f96cb159-40fe-4faf-894a-b09e991b1874",
+                "args": {}
+              },
+              {
+                "id": "329dd826-5040-4a18-8d40-13e0d5df59fc",
+                "args": {}
+              },
+              {
+                "id": "881c5acc-6ffc-49ee-8b4a-7fab03b31ee7",
+                "args": {}
+              },
+              {
+                "id": "b36eef91-113e-4bc9-b8e3-7fc564c7c6ab",
+                "args": {}
+              }
+            ],
+            "value": [
+              0.009999999776482582,
+              0.07500000298023224
+            ],
+            "isParameterizable": true,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": false
+          },
+          {
+            "id": 149,
+            "ioType": 1,
+            "title": "Out",
+            "type": {
+              "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": [
+              0,
+              0
+            ],
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          }
+        ],
+        "attributeRefs": {
+          "operationAttr": 146,
+          "aAttr": 147,
+          "bAttr": 148,
+          "outAttr": 149
+        },
+        "assetRefs": {}
+      },
+      {
+        "id": 150,
+        "nodeId": "50deceab-bde5-42e8-ac13-601ba5932140",
+        "name": "Add",
+        "position": [
+          -241.07183837890625,
+          136.5556640625
+        ],
+        "alwaysOpen": false,
+        "attributes": [
+          {
+            "id": 151,
+            "ioType": 2,
+            "title": "Operation",
+            "type": {
+              "id": "0d4afcfc-060b-4fba-b63d-9053aee8be6a",
+              "args": {
+                "id": "3f8e18c9-a3e0-4c44-98d4-61531dadf4c2"
+              }
+            },
+            "validTypes": [],
+            "value": 0,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": true
+          },
+          {
+            "id": 152,
+            "ioType": 0,
+            "title": "A",
+            "type": {
+              "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+              "args": {}
+            },
+            "validTypes": [
+              {
+                "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+                "args": {}
+              },
+              {
+                "id": "9e9044e0-e3de-4e38-b5d4-16c2f4e97adb",
+                "args": {}
+              },
+              {
+                "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+                "args": {}
+              },
+              {
+                "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+                "args": {}
+              },
+              {
+                "id": "ba290ef5-41cf-4716-8604-775ed6306c61",
+                "args": {}
+              },
+              {
+                "id": "d90cabd3-4d37-47c2-a0d3-07f8c058cbac",
+                "args": {}
+              },
+              {
+                "id": "a290a779-98e2-4570-add6-62bf6818557a",
+                "args": {}
+              },
+              {
+                "id": "f96cb159-40fe-4faf-894a-b09e991b1874",
+                "args": {}
+              },
+              {
+                "id": "329dd826-5040-4a18-8d40-13e0d5df59fc",
+                "args": {}
+              },
+              {
+                "id": "881c5acc-6ffc-49ee-8b4a-7fab03b31ee7",
+                "args": {}
+              },
+              {
+                "id": "b36eef91-113e-4bc9-b8e3-7fc564c7c6ab",
+                "args": {}
+              }
+            ],
+            "value": [
+              0,
+              0
+            ],
+            "isParameterizable": true,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": false
+          },
+          {
+            "id": 153,
+            "ioType": 0,
+            "title": "B",
+            "type": {
+              "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+              "args": {}
+            },
+            "validTypes": [
+              {
+                "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+                "args": {}
+              },
+              {
+                "id": "9e9044e0-e3de-4e38-b5d4-16c2f4e97adb",
+                "args": {}
+              },
+              {
+                "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+                "args": {}
+              },
+              {
+                "id": "e6e31fec-b9af-4135-b6c1-6cb4cb667a7f",
+                "args": {}
+              },
+              {
+                "id": "ba290ef5-41cf-4716-8604-775ed6306c61",
+                "args": {}
+              },
+              {
+                "id": "d90cabd3-4d37-47c2-a0d3-07f8c058cbac",
+                "args": {}
+              },
+              {
+                "id": "a290a779-98e2-4570-add6-62bf6818557a",
+                "args": {}
+              },
+              {
+                "id": "f96cb159-40fe-4faf-894a-b09e991b1874",
+                "args": {}
+              },
+              {
+                "id": "329dd826-5040-4a18-8d40-13e0d5df59fc",
+                "args": {}
+              },
+              {
+                "id": "881c5acc-6ffc-49ee-8b4a-7fab03b31ee7",
+                "args": {}
+              },
+              {
+                "id": "b36eef91-113e-4bc9-b8e3-7fc564c7c6ab",
+                "args": {}
+              }
+            ],
+            "value": [
+              0,
+              0
+            ],
+            "isParameterizable": true,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": false
+          },
+          {
+            "id": 154,
+            "ioType": 1,
+            "title": "Out",
+            "type": {
+              "id": "24494ddb-f934-4f90-a086-d3decd4dc20c",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": [
+              0,
+              0
+            ],
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          }
+        ],
+        "attributeRefs": {
+          "operationAttr": 151,
+          "aAttr": 152,
+          "bAttr": 153,
+          "outAttr": 154
+        },
+        "assetRefs": {}
+      },
+      {
+        "id": 155,
+        "nodeId": "d8f3e66e-8bb7-4dbe-9c1b-1ed003e3a3ea",
+        "name": "Split Scene Uniform",
+        "position": [
+          -841,
+          194
+        ],
+        "alwaysOpen": false,
+        "attributes": [
+          {
+            "id": 156,
+            "ioType": 0,
+            "title": "Struct",
+            "type": {
+              "id": "33963088-4557-4ed6-8955-9926b96614d6",
+              "args": {
+                "id": "45fa7ae4-819b-44fd-8d19-cbc139c41a47"
+              }
+            },
+            "validTypes": [
+              {
+                "id": "33963088-4557-4ed6-8955-9926b96614d6",
+                "args": {}
+              }
+            ],
+            "value": null,
+            "isParameterizable": true,
+            "isParameterized": false,
+            "isModifiable": true,
+            "fieldOnly": false
+          },
+          {
+            "id": 157,
+            "ioType": 1,
+            "title": "Projection",
+            "type": {
+              "id": "2b8e8b73-d936-4fb2-8a72-fc9c4c535641",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          },
+          {
+            "id": 158,
+            "ioType": 1,
+            "title": "CameraView",
+            "type": {
+              "id": "2b8e8b73-d936-4fb2-8a72-fc9c4c535641",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          },
+          {
+            "id": 159,
+            "ioType": 1,
+            "title": "PrevProjection",
+            "type": {
+              "id": "2b8e8b73-d936-4fb2-8a72-fc9c4c535641",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          },
+          {
+            "id": 160,
+            "ioType": 1,
+            "title": "PrevCameraView",
+            "type": {
+              "id": "2b8e8b73-d936-4fb2-8a72-fc9c4c535641",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          },
+          {
+            "id": 161,
+            "ioType": 1,
+            "title": "CameraPosition",
+            "type": {
+              "id": "ba290ef5-41cf-4716-8604-775ed6306c61",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          },
+          {
+            "id": 162,
+            "ioType": 1,
+            "title": "Near",
+            "type": {
+              "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": 0,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          },
+          {
+            "id": 163,
+            "ioType": 1,
+            "title": "Far",
+            "type": {
+              "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": 0,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          },
+          {
+            "id": 164,
+            "ioType": 1,
+            "title": "Time",
+            "type": {
+              "id": "08e49530-20e6-433f-b8d7-c488621eb16d",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": 0,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          },
+          {
+            "id": 165,
+            "ioType": 1,
+            "title": "PointLightCount",
+            "type": {
+              "id": "9e9044e0-e3de-4e38-b5d4-16c2f4e97adb",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": 0,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          },
+          {
+            "id": 166,
+            "ioType": 1,
+            "title": "DirectionalLightCount",
+            "type": {
+              "id": "9e9044e0-e3de-4e38-b5d4-16c2f4e97adb",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": 0,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          },
+          {
+            "id": 167,
+            "ioType": 1,
+            "title": "TaaJitterPx",
+            "type": {
+              "id": "ba290ef5-41cf-4716-8604-775ed6306c61",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          },
+          {
+            "id": 168,
+            "ioType": 1,
+            "title": "TaaJitterNdc",
+            "type": {
+              "id": "ba290ef5-41cf-4716-8604-775ed6306c61",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          },
+          {
+            "id": 169,
+            "ioType": 1,
+            "title": "TaaHasHistory",
+            "type": {
+              "id": "9e9044e0-e3de-4e38-b5d4-16c2f4e97adb",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": 0,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          },
+          {
+            "id": 170,
+            "ioType": 1,
+            "title": "TaaHistoryIndex",
+            "type": {
+              "id": "9e9044e0-e3de-4e38-b5d4-16c2f4e97adb",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": 0,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          },
+          {
+            "id": 171,
+            "ioType": 1,
+            "title": "HasEnvironmentMap",
+            "type": {
+              "id": "9e9044e0-e3de-4e38-b5d4-16c2f4e97adb",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": 0,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          },
+          {
+            "id": 172,
+            "ioType": 1,
+            "title": "HasIrradianceMap",
+            "type": {
+              "id": "9e9044e0-e3de-4e38-b5d4-16c2f4e97adb",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": 0,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          },
+          {
+            "id": 173,
+            "ioType": 1,
+            "title": "HasPrefilteredEnvironmentMap",
+            "type": {
+              "id": "9e9044e0-e3de-4e38-b5d4-16c2f4e97adb",
+              "args": {}
+            },
+            "validTypes": [],
+            "value": 0,
+            "isParameterizable": false,
+            "isParameterized": false,
+            "isModifiable": false,
+            "fieldOnly": false
+          }
+        ],
+        "attributeRefs": {
+          "structAttr": 156
+        },
+        "assetRefs": {}
+      }
+    ],
+    "edges": [
+      {
+        "fromAttributeId": 72,
+        "toAttributeId": 65
+      },
+      {
+        "fromAttributeId": 67,
+        "toAttributeId": 84
+      },
+      {
+        "fromAttributeId": 85,
+        "toAttributeId": 76
+      },
+      {
+        "fromAttributeId": 86,
+        "toAttributeId": 81
+      },
+      {
+        "fromAttributeId": 91,
+        "toAttributeId": 75
+      },
+      {
+        "fromAttributeId": 92,
+        "toAttributeId": 80
+      },
+      {
+        "fromAttributeId": 77,
+        "toAttributeId": 95
+      },
+      {
+        "fromAttributeId": 82,
+        "toAttributeId": 96
+      },
+      {
+        "fromAttributeId": 97,
+        "toAttributeId": 101
+      },
+      {
+        "fromAttributeId": 102,
+        "toAttributeId": 111
+      },
+      {
+        "fromAttributeId": 112,
+        "toAttributeId": 115
+      },
+      {
+        "fromAttributeId": 117,
+        "toAttributeId": 2
+      },
+      {
+        "fromAttributeId": 119,
+        "toAttributeId": 4
+      },
+      {
+        "fromAttributeId": 14,
+        "toAttributeId": 152
+      },
+      {
+        "fromAttributeId": 154,
+        "toAttributeId": 70
+      },
+      {
+        "fromAttributeId": 149,
+        "toAttributeId": 153
+      },
+      {
+        "fromAttributeId": 125,
+        "toAttributeId": 156
+      },
+      {
+        "fromAttributeId": 164,
+        "toAttributeId": 147
+      }
+    ]
+  }
+}
