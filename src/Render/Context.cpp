@@ -304,7 +304,7 @@ namespace HS::Render
         colors[ImGuiCol_TextDisabled] = grayLight;
         colors[ImGuiCol_WindowBg] = grayDarkest;
         colors[ImGuiCol_ChildBg] = ImVec4(0.00f, 0.00f, 0.00f, 0.00f);
-        colors[ImGuiCol_PopupBg] = ImVec4(0.08f, 0.08f, 0.08f, 0.50f);
+        colors[ImGuiCol_PopupBg] = grayDarkest;
         colors[ImGuiCol_Border] = grayMedium;
         colors[ImGuiCol_BorderShadow] = ImVec4(0.00f, 0.00f, 0.00f, 0.4f);
         colors[ImGuiCol_FrameBg] = grayDarker;

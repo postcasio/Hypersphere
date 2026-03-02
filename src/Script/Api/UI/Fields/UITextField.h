@@ -17,6 +17,8 @@ namespace HS::Script::Api::UI
             JS::Heap<JS::Value> Value{JS::NullValue()};
             // Optional JS callback for change events
             JS::Heap<JSObject*> OnChangeCb{nullptr};
+            // Optional JS callback for enter key submit events
+            JS::Heap<JSObject*> OnEnterCb{nullptr};
             // Whether the text field is read-only (non-editable)
             bool ReadOnly = false;
             // Optional width for the next item (0 = unset)
@@ -43,6 +45,9 @@ namespace HS::Script::Api::UI
         static bool JSGetOnChange(JSContext* cx, u32 argc, JS::Value* vp);
         static bool JSSetOnChange(JSContext* cx, u32 argc, JS::Value* vp);
 
+        static bool JSGetOnEnter(JSContext* cx, u32 argc, JS::Value* vp);
+        static bool JSSetOnEnter(JSContext* cx, u32 argc, JS::Value* vp);
+
         static bool JSGetId(JSContext* cx, u32 argc, JS::Value* vp);
         static bool JSGetWidth(JSContext* cx, u32 argc, JS::Value* vp);
         static bool JSSetWidth(JSContext* cx, u32 argc, JS::Value* vp);
@@ -54,6 +59,7 @@ namespace HS::Script::Api::UI
         static constexpr JSPropertySpec Properties[] = {
             JS_PSGS("value", JSGetValue, JSSetValue, JSPROP_ENUMERATE),
             JS_PSGS("onChange", JSGetOnChange, JSSetOnChange, JSPROP_ENUMERATE),
+            JS_PSGS("onEnter", JSGetOnEnter, JSSetOnEnter, JSPROP_ENUMERATE),
             JS_PSG("id", JSGetId, JSPROP_ENUMERATE),
             JS_PSGS("width", JSGetWidth, JSSetWidth, JSPROP_ENUMERATE),
             JS_PS_END

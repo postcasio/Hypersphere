@@ -3,7 +3,13 @@ import {SubeditorTool, type SubeditorToolOptions} from "../SubeditorTool";
 import type {Entity} from "../../../world/types";
 import {ActorComponent} from "../../../components/Actor";
 import {NameComponent} from "../../../components/Name";
-import type {Scene} from "../../../assets/Scene";
+import type {Scene} from "../../../assets";
+import {UIClassField} from "../../ui/UIClassField";
+import {AssetID, Class} from "../../../assets";
+import {game} from "../../../main";
+import {assetId as actorAssetId} from "../../../actors/Actor";
+import type {ConstructorType} from "../../../types";
+import type {Actor} from "../../../actors";
 
 export interface SceneExplorerToolOptions extends SubeditorToolOptions<SceneEditor> {
     onSelectEntity?: (entity: Entity) => void;
@@ -14,6 +20,8 @@ export class SceneExplorerTool extends SubeditorTool<SceneEditor> {
     propertyList: UIPropertyList;
     onSelectEntity?: (entity: Entity) => void;
     onSelectScene?: (scene: Scene) => void;
+
+    private selectedActorClassId: AssetID = AssetID.Null;
 
     constructor(options: SceneExplorerToolOptions) {
         super(options);
@@ -34,7 +42,52 @@ export class SceneExplorerTool extends SubeditorTool<SceneEditor> {
             onClick: () => this.updateChildren()
         });
 
+        const actorClassField = new UIClassField({
+            id: `${this.id}.ActorClass`,
+            rootClassId: actorAssetId,
+            width: 220,
+            value: () => this.selectedActorClassId,
+            onChange: (newValue) => {
+                this.selectedActorClassId = newValue;
+            }
+        });
+
+        const addActorButton = new UIButton({
+            id: `${this.id}.addActor`,
+            label: 'Add',
+            onClick: async () => {
+                const classId = this.selectedActorClassId;
+                if (!classId || classId.equals(AssetID.Null)) {
+                    console.warn('SceneExplorerTool: No actor class selected');
+                    return;
+                }
+
+                const classAssetRef = await game.library.loadAsset(Class, classId);
+                const classAsset = classAssetRef.asset;
+                if (!classAsset) {
+                    console.warn(`SceneExplorerTool: Failed to load Class asset ${classId.toString()}`);
+                    return;
+                }
+
+                // Only native classes can be instantiated directly right now.
+                const script = classAsset.classInfo as any;
+                const nativeCtor = script?.nativeClass as ConstructorType<Actor> | undefined;
+                if (!nativeCtor) {
+                    console.warn(`SceneExplorerTool: Selected class '${classAsset.name}' has no nativeClass; cannot instantiate`);
+                    return;
+                }
+
+                const actor = this.subeditor.world.createActor(nativeCtor, classAsset.name);
+
+                // Refresh list + select the spawned entity.
+                this.updateChildren();
+                this.onSelectEntity?.(actor.id as Entity);
+            }
+        });
+
         const toolbar = new UIToolbar();
+        toolbar.children.push(actorClassField);
+        toolbar.children.push(addActorButton);
         toolbar.children.push(refreshButton);
 
         // Put the refresh button before the property list

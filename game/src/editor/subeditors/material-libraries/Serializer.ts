@@ -8,29 +8,9 @@ import {MaterialGraph} from "../materials/node-graph/MaterialGraph";
 import type {ConstructorType} from "../../../types";
 import type {MaterialValueType} from "../materials/node-graph/types/MaterialValueType";
 import type {Value} from "../../node-graph/Value";
+import {deserializeType, serializeType} from "../../node-graph/Serializer";
 
 export class Serializer {
-    private serializeType(type: MaterialValueType) {
-        const typeId = MaterialGraph.typeRegistry.getId(type.constructor as ConstructorType<MaterialValueType>);
-        if (!typeId) {
-            throw new Error(`MaterialLibrary.Serializer: type not registered: ${type.constructor.name}`);
-        }
-
-        return {
-            id: typeId.toString(),
-            args: type.serialize()
-        };
-    }
-
-    private deserializeType(raw: { id: string; args: unknown }): MaterialValueType {
-        const ctor = MaterialGraph.typeRegistry.getById(raw.id as any);
-        if (!ctor) {
-            throw new Error(`MaterialLibrary.Serializer: unknown type id ${raw.id}`);
-        }
-
-        return new ctor(...(ctor as any).deserialize(raw.args)) as any;
-    }
-
     serializeLibrary(libraryEditor: MaterialLibraryEditor): MaterialLibraryData {
         // Persist current selection's graph edits back into the asset before saving.
         if (libraryEditor.selectedFunction) {
@@ -48,13 +28,13 @@ export class Serializer {
                 inputs: fn.inputs.map(i => ({
                     name: i.name,
                     mangled: i.mangled,
-                    type: this.serializeType(i.type),
+                    type: serializeType(i.type, MaterialGraph.typeRegistry),
                     defaultValue: i.type.serializeValue(i.defaultValue ?? i.type.getDefaultValue()),
                 })),
                 outputs: fn.outputs.map(o => ({
                     name: o.name,
                     mangled: o.mangled,
-                    type: this.serializeType(o.type),
+                    type: serializeType(o.type, MaterialGraph.typeRegistry),
                 })),
                 source: fn.source,
                 includes: fn.includes,
@@ -77,8 +57,8 @@ export class Serializer {
 
             existing.name = loadedFn.name;
             existing.functionName = loadedFn.functionName;
-            existing.inputs = loadedFn.inputs.map(i => {
-                const deserializedType = this.deserializeType(i.type as any);
+            existing.inputs = await Promise.all(loadedFn.inputs.map(async (i) => {
+                const deserializedType = await deserializeType(i.type, MaterialGraph.typeRegistry) as MaterialValueType;
 
                 return {
                     name: i.name,
@@ -86,12 +66,12 @@ export class Serializer {
                     type: deserializedType,
                     defaultValue: deserializedType.deserializeValue(i.defaultValue) as Value<MaterialValueType>,
                 }
-            });
-            existing.outputs = loadedFn.outputs.map(o => ({
+            }));
+            existing.outputs = await Promise.all(loadedFn.outputs.map(async (o) => ({
                 name: o.name,
                 mangled: o.mangled,
-                type: this.deserializeType(o.type as any),
-            }));
+                type: await deserializeType(o.type, MaterialGraph.typeRegistry) as MaterialValueType,
+            })));
             existing.source = loadedFn.source;
             existing.includes = loadedFn.includes;
             existing.includeFunctions = loadedFn.includeFunctions;

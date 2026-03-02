@@ -1,4 +1,4 @@
-import {Material} from "../assets/Material";
+import {MaterialInstance} from "../assets/MaterialInstance";
 import {arrayOf} from "../StructDesc";
 import {type Vertex, vertexBufferLayout, VertexDesc} from "../RenderContext";
 
@@ -31,11 +31,11 @@ export class Geometry {
     readonly vertices: ArrayBuffer; // Raw interleaved vertex data
     readonly indices: ArrayBuffer;  // Raw index data
     readonly submeshes: GeometrySubmesh[] = [];
-    readonly materials: Material[] = [];
+    readonly materialInstances: MaterialInstance[] = [];
     readonly vertexView: ReturnType<ReturnType<typeof arrayOf<typeof VertexDesc>>["create"]>;
     readonly indexView: DataView;
 
-    constructor(vertices: ArrayBuffer, indices: ArrayBuffer, materials: Material[]) {
+    constructor(vertices: ArrayBuffer, indices: ArrayBuffer, materialInstances: MaterialInstance[]) {
         this.vertices = vertices;
         this.vertexCount = vertices.byteLength / vertexBufferLayout.stride;
         this.indices = indices;
@@ -44,7 +44,7 @@ export class Geometry {
         this.vertexView = arrayOf(VertexDesc, this.vertexCount, { alignment: 'tight' }).create(this.vertices);
         this.indexView = new DataView(this.indices);
 
-        this.materials = materials;
+        this.materialInstances = materialInstances;
     }
 
     addSubmesh(baseVertex: number, baseIndex: number, indexCount: number, materialIndex: number): void {

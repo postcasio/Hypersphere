@@ -19,6 +19,10 @@ namespace HS::Script::Api::UI
         {
             JS::TraceEdge(trc, &data->OnChangeCb, "UITextField::OnChangeCb");
         }
+        if (data->OnEnterCb)
+        {
+            JS::TraceEdge(trc, &data->OnEnterCb, "UITextField::OnEnterCb");
+        }
         // Trace the stored Value so JS engine can keep referenced objects alive (functions)
         if (!data->Value.isUndefined())
         {
@@ -57,6 +61,7 @@ namespace HS::Script::Api::UI
         // default to empty string value
         data->Value = JS::Heap<JS::Value>{JS::StringValue(JS_NewStringCopyZ(cx, ""))};
         data->OnChangeCb = JS::Heap<JSObject*>{nullptr};
+        data->OnEnterCb = JS::Heap<JSObject*>{nullptr};
         // default to editable
         data->ReadOnly = false;
         // default width unset
@@ -66,11 +71,13 @@ namespace HS::Script::Api::UI
     }
 
     static bool ParseOptions(JSContext* cx, JS::HandleValue arg, JS::Heap<JS::Value>& outValue, std::string& outId,
-                             JS::Heap<JSObject*>& outOnChange, bool& outReadOnly, float& outWidth, string& outError)
+                             JS::Heap<JSObject*>& outOnChange, JS::Heap<JSObject*>& outOnEnter, bool& outReadOnly,
+                             float& outWidth, string& outError)
     {
         outId.clear();
         outValue = JS::Heap<JS::Value>{JS::StringValue(JS_NewStringCopyZ(cx, ""))};
         outOnChange = JS::Heap<JSObject*>{nullptr};
+        outOnEnter = JS::Heap<JSObject*>{nullptr};
         outReadOnly = false;
         outWidth = 0.0f;
         outError.clear();
@@ -108,6 +115,11 @@ namespace HS::Script::Api::UI
             outError = "onChange must be a function";
             return false;
         }
+        if (!JSHelper2::ReadPropOptionalFunction(cx, opts, "onEnter", outOnEnter))
+        {
+            outError = "onEnter must be a function";
+            return false;
+        }
         // optional boolean readOnly
         if (!JSHelper2::ReadPropOptionalBool(cx, opts, "readOnly", outReadOnly))
         {
@@ -136,7 +148,8 @@ namespace HS::Script::Api::UI
         {
             JS::RootedValue v(cx, args.get(0));
             string parseError;
-            if (!ParseOptions(cx, v, data->Value, data->Id, data->OnChangeCb, data->ReadOnly, data->Width, parseError))
+            if (!ParseOptions(cx, v, data->Value, data->Id, data->OnChangeCb, data->OnEnterCb, data->ReadOnly,
+                              data->Width, parseError))
             {
                 JS_ReportErrorUTF8(cx, "UIText: %s", parseError.c_str());
                 return false;
@@ -212,6 +225,42 @@ namespace HS::Script::Api::UI
         if (!JSHelper2::ReadSetterArgOptionalFunction(cx, args, 0, data->OnChangeCb))
         {
             JS_ReportErrorUTF8(cx, "onChange must be a function");
+            return false;
+        }
+
+        args.rval().setUndefined();
+        return true;
+    }
+
+    bool UITextField::JSGetOnEnter(JSContext* cx, u32 argc, JS::Value* vp)
+    {
+        JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
+        JS::RootedObject thisObj(cx, args.thisv().toObjectOrNull());
+
+        auto* data = FromObject(thisObj)->GetData();
+
+        if (data->OnEnterCb)
+        {
+            args.rval().setObject(*data->OnEnterCb);
+        }
+        else
+        {
+            args.rval().setUndefined();
+        }
+
+        return true;
+    }
+
+    bool UITextField::JSSetOnEnter(JSContext* cx, u32 argc, JS::Value* vp)
+    {
+        JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
+        JS::RootedObject thisObj(cx, args.thisv().toObjectOrNull());
+
+        auto* data = FromObject(thisObj)->GetData();
+
+        if (!JSHelper2::ReadSetterArgOptionalFunction(cx, args, 0, data->OnEnterCb))
+        {
+            JS_ReportErrorUTF8(cx, "onEnter must be a function");
             return false;
         }
 
@@ -301,6 +350,10 @@ namespace HS::Script::Api::UI
         {
             flags |= ImGuiInputTextFlags_ReadOnly;
         }
+        if (data->OnEnterCb)
+        {
+            flags |= ImGuiInputTextFlags_EnterReturnsTrue;
+        }
 
         bool isActive = (ImGui::GetID((string("##") + data->Id).c_str()) == ImGui::GetActiveID());
         if (isActive)
@@ -330,6 +383,19 @@ namespace HS::Script::Api::UI
                 JS::RootedValue rval(cx);
 
                 if (!JSHelper2::CallFunction(cx, data->OnChangeCb, argv, &rval))
+                {
+                    return false;
+                }
+            }
+
+            if (data->OnEnterCb)
+            {
+                JS::RootedValueArray<1> argv(cx);
+                JS::RootedString s(cx, JSHelper2::CreateString(cx, newVal));
+                argv[0].setString(s);
+                JS::RootedValue rval(cx);
+
+                if (!JSHelper2::CallFunction(cx, data->OnEnterCb, argv, &rval))
                 {
                     return false;
                 }

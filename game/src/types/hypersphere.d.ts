@@ -15,25 +15,25 @@ declare class Console {
      * Writes a message to the engine console.
      * @param message Any value; will be stringified by the engine.
      */
-    log(message: any): void;
+    log(...args: any[]): void;
 
     /**
      * Writes an error message to the engine console.
      * @param message Any value; will be stringified by the engine.
      */
-    error(message: any): void;
+    error(...args: any[]): void;
 
     /**
      * Writes a warning message to the engine console.
      * @param message Any value; will be stringified by the engine.
      */
-    warn(message: any): void;
+    warn(...args: any[]): void;
 
     /**
      * Writes an informational message to the engine console.
      * @param message Any value; will be stringified by the engine.
      */
-    info(message: any): void;
+    info(...args: any[]): void;
 }
 
 /**

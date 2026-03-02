@@ -2,7 +2,7 @@ import {Graph, type GraphOptions} from "../../../node-graph/Graph";
 import {MaterialNode} from "./MaterialNode";
 import type {ValueType} from "../../../node-graph/ValueType";
 import type {MaterialAttribute} from "./MaterialAttribute";
-import {Registry} from "../../../Registry";
+import {Registry} from "../../../../Registry";
 import type {ConstructorType} from "../../../../types";
 import type {StructSchema} from "../../../../StructDesc";
 
@@ -15,7 +15,7 @@ export interface StructInfo {
 }
 
 export class MaterialGraph extends Graph<MaterialNode> {
-    constructor(options?: GraphOptions<MaterialAttribute>) {
+    constructor(options: GraphOptions<MaterialAttribute>) {
         super(options);
     }
 

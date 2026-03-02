@@ -4,7 +4,7 @@ import {UIRadioButtonGroup} from "../ui/UIRadioButtonGroup";
 import {UIObjectExplorer, type UIObjectExplorerItem} from "../ui/UIObjectExplorer";
 import {game} from "../../main";
 import {AssetDragDropPayload} from "../ui/AssetDragDropPayload";
-import type {AssetRecord} from "../../library/Library";
+import {type AssetRecord, Library} from "../../library/Library";
 import {path as pathUtil} from "../../utils";
 import {AssetID} from "../../assets";
 
@@ -93,18 +93,29 @@ export class ContentBrowserTool extends EditorTool {
 
     private getChildren(path: string[]) {
         return fs.list(path.join('/')).map((entry): UIObjectExplorerItem<string> | null => {
-            const asset = game.library.getAssetRecord(this.getRelativePath(entry.path));
+            const asset = game.library.getAssetRecordByPath(this.getRelativePath(entry.path));
 
             if (!this.showAllFiles && !asset && !entry.isDirectory) {
                 return null;
             }
+
+            let icon: string = UIIcon.InsertDriveFile;
+            if (entry.isDirectory) {
+                icon = UIIcon.Folder;
+            } else if (asset) {
+                const assetTypeReg = Library.assetClassRegistry.getRegistrationByItem(asset.type);
+                if (assetTypeReg && assetTypeReg.info.icon) {
+                    icon = assetTypeReg.info.icon;
+                }
+            }
+
             const brick = new UIBrick({
                 id: 'brick',
-                left: new UIText({text: UIIcon.Image, fontSize: 32}),
+                left: new UIText({text: icon, fontSize: 32}),
                 width: 220,
                 children: [
                     new UIText({
-                        text: pathUtil.filename(asset?.path ?? entry.filename),
+                        text: pathUtil.filename((asset && Object.hasOwn(asset, 'path')) ? (asset as any).path : entry.filename),
                     }),
                     new UIText({
                         text: `${asset?.id.toString() ?? AssetID.Null.toString()}`,
@@ -113,23 +124,23 @@ export class ContentBrowserTool extends EditorTool {
                 ]
             });
 
+            const payload = asset ? new AssetDragDropPayload(asset.type!, asset.id) : null;
+
+            console.log(`Creating asset payload for entry: ${entry.path}`, asset, payload);
+
             return {
                 path: entry.path.split('/'),
                 isDirectory: entry.isDirectory,
-                icon: entry.isDirectory ? UIIcon.Folder : UIIcon.VideoFile,
+                icon: icon as UIIcon,
                 name: entry.filename,
                 type: entry.isDirectory ? 'Folder' : 'File',
                 size: entry.size,
                 ...(asset && {
-                    dragDropPayload: new AssetDragDropPayload(asset.type!, asset.id),
+                    dragDropPayload: payload!,
                     dragChild: brick
                 }),
                 contextMenu: this.createContextMenu(entry),
                 getIcon: async () => {
-                    if (entry.isDirectory) {
-                        return UIIcon.Folder;
-                    }
-
                     if (asset) {
                         console.log(`Getting thumbnail for asset: ${asset.id}`);
                         const thumb = await this.editor.thumbnailManager.getThumbnailForAsset(asset.id);
@@ -138,7 +149,9 @@ export class ContentBrowserTool extends EditorTool {
                             const tex = thumb.getUITexture(0, new UVec2(64, 64));
                             tex.rounding = 8;
                             tex.border = true;
-                            tex.label = pathUtil.extension(asset.path).toUpperCase();
+                            if (Object.hasOwn(asset, 'path')) {
+                                tex.label = pathUtil.extension((asset as any).path).toUpperCase();
+                            }
                             const brickTex = thumb.getUITexture(0, new UVec2(32, 32));
                             brickTex.rounding = 4;
                             brickTex.border = true;
@@ -149,7 +162,7 @@ export class ContentBrowserTool extends EditorTool {
                         }
                     }
 
-                    return UIIcon.InsertDriveFile;
+                    return icon as UIIcon;
                 }
             };
         }).filter(v => v !== null)
@@ -160,7 +173,7 @@ export class ContentBrowserTool extends EditorTool {
         console.log(`Opening item: ${path}`);
         // implement opening logic here, e.g., open file in editor or navigate into folder
 
-        const asset = game.library.getAssetRecord(path)!;
+        const asset = game.library.getAssetRecordByPath(path)!;
 
         this.onOpenAsset?.(asset);
     }
@@ -174,7 +187,7 @@ export class ContentBrowserTool extends EditorTool {
             id: new UIID(`${this.id}.ContextMenu`)
         });
 
-        const asset = game.library.getAssetRecord(this.getRelativePath(entry.path));
+        const asset = game.library.getAssetRecordByPath(this.getRelativePath(entry.path));
         if (asset) {
             menu.children.push(new UIMenuItem({
                 label: 'Open',
@@ -187,4 +200,3 @@ export class ContentBrowserTool extends EditorTool {
         return menu;
     }
 }
-

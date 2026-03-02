@@ -1,45 +1,53 @@
 import type {Editor} from "./Editor";
 
-export interface EditorModalOptions {
-    title: string;
-    editor: Editor;
-    instance?: number;
+
+export interface ModalContainer {
+    addModal(modal: EditorModal): void;
 }
 
-export function getEditorModalIdString(modal: EditorModal, instance: number): string {
-    return `Modals.${modal.constructor.name}[${instance}]`;
+export interface EditorModalOptions {
+    title: string;
+    container: ModalContainer;
+    id: string;
 }
 
 /**
  * Base class for modal/popup-style windows that should always render last.
  */
-export class EditorModal {
-    editor: Editor;
-    id: string;
-    instance: number;
+export class EditorModal extends UIContainer implements ModalContainer {
+    container: ModalContainer;
 
-    window: UIWindow;
+    id: string;
+
+    popup: UIPopup;
 
     constructor(options: EditorModalOptions) {
-        this.editor = options.editor;
-        this.instance = options.instance ?? 0;
-        this.id = getEditorModalIdString(this, this.instance);
+        super();
 
-        // NOTE: We don't (yet) enforce specific window flags here;
-        // subclasses can configure their window as needed.
-        this.window = new UIWindow({
+        this.container = options.container;
+        this.id = options.id;
+
+        this.popup = new UIPopup({
+            id: new UIID(`${this.id}.Popup`),
+            modal: true,
             title: options.title,
-            id: new UIID(`${this.constructor.name}[${this.instance}]`),
-            windowClass: new UIWindowClass({
-                classId: this.editor.dockingId,
-                dockingAllowUnclassed: false
-            }),
-            noPadding: true
         });
     }
 
-    onRender(): void {
-        this.window.render();
+    addModal(modal: EditorModal): void {
+        this.popup.children.push(modal);
+    }
+
+    render(): void {
+        this.popup.render();
+
+        this.popup.children = this.popup.children.filter(child => {
+            if (child instanceof EditorModal) {
+                return child.popup.open;
+            }
+
+            return true;
+        });
     }
 
     onDestroy() {

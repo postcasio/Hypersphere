@@ -23,15 +23,19 @@ export class AssetDragDropPayload implements DragDropPayload {
     }
 
     serialize(): string {
+        const typeId = Library.assetClassRegistry.getId(this.data.type);
+
         return JSON.stringify({
-            type: this.data.type.name,
+            type: typeId?.toString(),
             id: this.data.id.toString()
         });
     }
 
     static deserialize(payload: UIDropPayload): AssetDragDropPayload {
         const data: Payload = JSON.parse(payload.data);
-        const assetClass = Library.getAssetClassByName(data.type)!;
+        console.log(`Deserializing AssetDragDropPayload`, data);
+        const assetClass = Library.assetClassRegistry.getById(new AssetID(data.type))!;
+        console.log(`Deserialized AssetDragDropPayload: type=${data.type}, id=${data.id}`, assetClass);
 
         return new AssetDragDropPayload(assetClass, new AssetID(data.id));
     }

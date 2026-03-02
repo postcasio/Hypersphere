@@ -48,6 +48,10 @@ export class MaterialUVec2Type extends MaterialValueType<UVec2, ConstructorType<
     deserializeValue(data: unknown): Value<MaterialUVec2Type> {
         return new Value({type: this as MaterialUVec2Type, data: new UVec2(...data as number[]) });
     }
+
+    clone() {
+        return new MaterialUVec2Type();
+    }
 }
 
 export function uvec2() {

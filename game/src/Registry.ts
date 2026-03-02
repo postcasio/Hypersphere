@@ -1,5 +1,5 @@
-import type {AssetID} from "../assets";
-import type {ConstructorType, FirstArg} from "../types";
+import type {AssetID} from "./assets";
+import type {ConstructorType, FirstArg} from "./types";
 
 type WithOptionsIfConstructible<C> = C extends ConstructorType<any>
     ? (FirstArg<C> extends object ? { withOptions?: Partial<FirstArg<C>> } : {})
@@ -90,29 +90,33 @@ export class Registry<TItem, TExtraInfo = {}> {
      */
     register(registration: RegistryRegistrationOptions<TItem, TExtraInfo>) {
         return (item: TItem) => {
-            // Base registration (by id, by item)
-            const baseInfo: RegistryInfo<TItem, TExtraInfo> = registration as any;
-
-            this.byItem.set(item, { item, info: baseInfo });
-            this.byId.set(baseInfo.id.toString(), { item, info: baseInfo });
-
-            // Category index (with variants expansion)
-            const category = baseInfo.category ?? "Uncategorized";
-            if (!this.byCategory.has(category)) {
-                this.byCategory.set(category, []);
-            }
-
-            if (isVariantRegistration(registration)) {
-                for (const variant of registration.variants) {
-                    const info: RegistryInfo<TItem, TExtraInfo> = {
-                        ...(registration as any),
-                        ...(variant as any),
-                    };
-                    this.byCategory.get(category)!.push({ item, info });
-                }
-            } else {
-                this.byCategory.get(category)!.push({ item, info: baseInfo });
-            }
+            this.addRegistration(item, registration);
         };
+    }
+
+    addRegistration(item: TItem, registration: RegistryRegistrationOptions<TItem, TExtraInfo>) {
+        // Base registration (by id, by item)
+        const baseInfo: RegistryInfo<TItem, TExtraInfo> = registration as any;
+
+        this.byItem.set(item, { item, info: baseInfo });
+        this.byId.set(baseInfo.id.toString(), { item, info: baseInfo });
+
+        // Category index (with variants expansion)
+        const category = baseInfo.category ?? "Uncategorized";
+        if (!this.byCategory.has(category)) {
+            this.byCategory.set(category, []);
+        }
+
+        if (isVariantRegistration(registration)) {
+            for (const variant of registration.variants) {
+                const info: RegistryInfo<TItem, TExtraInfo> = {
+                    ...(registration as any),
+                    ...(variant as any),
+                };
+                this.byCategory.get(category)!.push({ item, info });
+            }
+        } else {
+            this.byCategory.get(category)!.push({ item, info: baseInfo });
+        }
     }
 }

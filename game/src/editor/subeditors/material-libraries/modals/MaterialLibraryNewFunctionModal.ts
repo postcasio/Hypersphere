@@ -21,9 +21,9 @@ export class MaterialLibraryNewFunctionModal extends EditorModal {
         this.onCancelCb = options.onCancel;
 
         // Ensure modal is shown.
-        this.window.open = true;
+        this.popup.open = true;
 
-        this.window.children.push(...[
+        this.popup.children.push(...[
             new UIText({text: 'Name'}),
             new UITextField({
                 id: `${this.id}.FunctionName`,
@@ -40,7 +40,7 @@ export class MaterialLibraryNewFunctionModal extends EditorModal {
                         label: 'Cancel',
                         onClick: () => {
                             this.onCancelCb();
-                            this.window.open = false;
+                            this.popup.open = false;
                         }
                     }),
                     new UIButton({
@@ -48,7 +48,7 @@ export class MaterialLibraryNewFunctionModal extends EditorModal {
                         label: 'Create',
                         onClick: () => {
                             this.onConfirmCb(this.functionName);
-                            this.window.open = false;
+                            this.popup.open = false;
                         }
                     })
                 ]

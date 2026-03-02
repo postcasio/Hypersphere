@@ -9,7 +9,7 @@ import type {Compiler} from "../compiler/Compiler";
 import {AssetID} from "../../../../../assets";
 import {MaterialGraph} from "../MaterialGraph";
 import type {ValueType} from "../../../../node-graph/ValueType";
-import type {RegistryVariant} from "../../../../Registry";
+import type {RegistryVariant} from "../../../../../Registry";
 import type {ConstructorType} from "../../../../../types";
 
 interface ComponentDef {

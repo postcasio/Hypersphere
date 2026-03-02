@@ -1,10 +1,11 @@
-import {Asset, AssetType} from "./Asset";
+import {Asset} from "./Asset";
 import type {Color} from "../Color";
 import type {BindlessTexture} from "../render/BindlessTextureSet";
 import {game} from "../main";
 import {type SamplerDescriptor, SamplerFactory} from "../render/SamplerFactory";
-import type {AssetID} from "./AssetID";
+import {AssetID} from "./AssetID";
 import {Library} from "../library/Library";
+import {TextureLoader} from "./loaders/Texture";
 
 export enum TextureType {
     Texture2D = 'Texture2D',
@@ -64,7 +65,13 @@ interface TextureFromBufferOptions {
     sampler?: TextureSamplerOptions;
 }
 
-@Library.asset
+@Library.assetClassRegistry.register({
+    id: new AssetID('de8a156b-9205-4391-be0f-940125d1f11e'),
+    name: 'Texture',
+    description: 'An image that can be sampled in shaders or rendered to.',
+    loader: new TextureLoader(),
+    icon: UIIcon.Image
+})
 export class Texture extends Asset {
     image: Image;
     imageViews: ImageView[] = [];
@@ -193,7 +200,7 @@ export class Texture extends Asset {
             addressModeV: SamplerAddressMode.eRepeat,
             addressModeW: SamplerAddressMode.eRepeat,
             mipLodBias: 0.0,
-            maxAnisotropy: 1.0,
+            maxAnisotropy: 4.0,
             minLod: 0.0,
             maxLod: this.image.mipLevels,
             borderColor: BorderColor.eIntOpaqueBlack,
@@ -271,10 +278,6 @@ export class Texture extends Asset {
             type: options.type,
             mipLevels: options.mipLevels
         });
-    }
-
-    getType() {
-        return AssetType.Texture
     }
 
     dispose() {

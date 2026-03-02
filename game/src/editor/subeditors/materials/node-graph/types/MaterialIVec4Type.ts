@@ -48,6 +48,10 @@ export class MaterialIVec4Type extends MaterialValueType<IVec4, ConstructorType<
     deserializeValue(data: unknown): Value<MaterialIVec4Type> {
         return new Value({ type: this as MaterialIVec4Type, data: new IVec4(...data as number[]) });
     }
+
+    clone() {
+        return new MaterialIVec4Type();
+    }
 }
 
 export function ivec4() {

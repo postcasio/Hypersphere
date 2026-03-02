@@ -24,7 +24,6 @@ export const MaterialDataSchema = z.object({
 
 export type MaterialData = z.input<typeof MaterialDataSchema>;
 
-@Library.loader(Material)
 export class MaterialLoader implements Loader<Material> {
     async load(library: Library, assetRecord: AssetRecord): Promise<Material> {
         const assetPath = library.resolveAssetPath(assetRecord);

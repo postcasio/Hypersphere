@@ -1,12 +1,12 @@
 // filepath: /Users/dominic/CLionProjects/Hypersphere/game/src/geometry/PlaneGeometry.ts
 import {Geometry} from "./Geometry";
-import {Material} from "../assets/Material";
+import {MaterialInstance} from "../assets/MaterialInstance";
 import {vertexBufferLayout} from "../RenderContext";
 
 export interface PlaneGeometryOptions {
     width: number;          // Size along X
     depth: number;          // Size along Z
-    material: Material;     // Single material for entire plane
+    materialInstance: MaterialInstance;     // Single materialInstance for entire plane
     segmentsX?: number;     // Subdivisions along X (>=1)
     segmentsZ?: number;     // Subdivisions along Z (>=1)
 }
@@ -16,7 +16,7 @@ export interface PlaneGeometryOptions {
 // Two triangles per quad. UVs mapped [0,1] across X (u) and Z (v).
 export class PlaneGeometry extends Geometry {
     constructor(options: PlaneGeometryOptions) {
-        const {width, depth, material} = options;
+        const {width, depth, materialInstance} = options;
         const segmentsX = options.segmentsX ?? 1;
         const segmentsZ = options.segmentsZ ?? 1;
 
@@ -33,7 +33,7 @@ export class PlaneGeometry extends Geometry {
         const verticesBuffer = new ArrayBuffer(vertexCount * vertexBufferLayout.stride);
         const indicesBuffer = new ArrayBuffer(indexCount * Uint32Array.BYTES_PER_ELEMENT);
 
-        super(verticesBuffer, indicesBuffer, [material]);
+        super(verticesBuffer, indicesBuffer, [materialInstance]);
 
         const indicesArray = new Uint32Array(this.indices);
 
@@ -86,4 +86,3 @@ export class PlaneGeometry extends Geometry {
         this.calculateTangents();
     }
 }
-

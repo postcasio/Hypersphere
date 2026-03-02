@@ -149,8 +149,6 @@ export class Compiler {
             }
         }
 
-        console.log(`Node ${node.constructor.name} includes: ${node.includes}`);
-
         this.includes = this.includes.union(new Set(node.includes));
         this.includeFunctions = this.includeFunctions.union(new Set(node.includeFunctions));
 
@@ -169,8 +167,6 @@ export class Compiler {
 
             includes = includes.union(await this.getFunctionIncludes(fn.asset!));
         }
-
-        console.log(`Function ${fn.name} adds includes: ${[...includes]}`);
 
         return includes;
     }

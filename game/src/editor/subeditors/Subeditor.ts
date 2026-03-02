@@ -1,5 +1,6 @@
 import type {Asset} from "../../assets/Asset";
 import type {SubeditorTool} from "./SubeditorTool";
+import {EditorModal, type ModalContainer} from "../Modal";
 
 export interface SubeditorOptions<T extends Asset> {
     asset: T;
@@ -10,7 +11,7 @@ export function getSubeditorIdString<T extends Asset>(subeditor: Subeditor<T>): 
     return `${subeditor.constructor.name}[${subeditor.asset.id}]`;
 }
 
-export abstract class Subeditor<T extends Asset> {
+export abstract class Subeditor<T extends Asset> implements ModalContainer {
     asset: T;
 
     id: string;
@@ -45,6 +46,10 @@ export abstract class Subeditor<T extends Asset> {
         this.windows.push(this.rootWindow);
     }
 
+    addModal(modal: EditorModal): void {
+        this.rootWindow.children.push(modal);
+    }
+
     onSwapChainInvalidated() {
 
     }
@@ -67,6 +72,15 @@ export abstract class Subeditor<T extends Asset> {
                 tool.onRender();
             }
         }
+
+
+        this.rootWindow.children = this.rootWindow.children.filter(child => {
+            if (child instanceof EditorModal) {
+                return child.popup.open;
+            }
+
+            return true;
+        });
     }
 
     onUpdate(deltaTime: number): void {

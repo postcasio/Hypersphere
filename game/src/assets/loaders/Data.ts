@@ -3,8 +3,6 @@ import {Data} from '../Data';
 import {path} from "../../utils";
 import {type AssetRecord, Library} from "../../library/Library";
 
-
-@Library.loader(Data)
 export class DataLoader implements Loader<Data> {
     async load(library: Library, assetRecord: AssetRecord): Promise<Data> {
         const assetPath = library.resolveAssetPath(assetRecord);

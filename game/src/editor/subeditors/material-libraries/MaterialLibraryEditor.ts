@@ -1,5 +1,11 @@
 import {Subeditor} from "../Subeditor";
-import {AssetID, MaterialLibrary, MaterialFunction, type MaterialFunctionOutputAttribute} from "../../../assets";
+import {
+    AssetID,
+    MaterialLibrary,
+    MaterialFunction,
+    type MaterialFunctionOutputAttribute,
+    Material
+} from "../../../assets";
 import {game} from "../../../main";
 import type {AssetRecord} from "../../../library/Library";
 import {path as pathUtils} from "../../../utils";
@@ -12,11 +18,21 @@ import {Compiler} from "../materials/node-graph/compiler/Compiler";
 import type {MaterialAttribute} from "../materials/node-graph/MaterialAttribute";
 import {debounced} from "../../../utils";
 import {AttributeIO} from "../../node-graph/Attribute";
+import {Editor} from "../../Editor";
+import {materialEditorCreator, materialEditorLoader} from "../materials/MaterialEditor";
 
 export interface MaterialLibraryEditorOptions {
     asset: MaterialLibrary;
 }
 
+@Editor.assetEditorRegistry.register({
+    id: new AssetID('561a642d-ce2e-4eb5-9dfe-f08427421633'),
+    name: 'Material Library Editor',
+    description: 'Editor for material libraries containing reusable shader functions.',
+    assetClass: MaterialLibrary,
+    create: materialLibraryEditorCreator,
+    load: materialLibraryEditorLoader
+})
 export class MaterialLibraryEditor extends Subeditor<MaterialLibrary> {
     explorerTool: MaterialLibraryExplorerTool;
     functionTool: MaterialLibraryFunctionTool;
@@ -78,8 +94,9 @@ export class MaterialLibraryEditor extends Subeditor<MaterialLibrary> {
                         new UIMenuItem({
                             label: 'Create...',
                             onClick: () => {
-                                game.editor!.modals.push(new MaterialLibraryNewFunctionModal({
-                                    editor: game.editor!,
+                                game.editor!.addModal(new MaterialLibraryNewFunctionModal({
+                                    id: 'MaterialLibraryEditor.NewFunctionModal',
+                                    container: this,
                                     onCancel: () => {
                                         // no-op
                                     },
@@ -187,9 +204,6 @@ export class MaterialLibraryEditor extends Subeditor<MaterialLibrary> {
                 };
             });
 
-            console.log(JSON.stringify(compiler.parameters.entries().map(([_, v]) => v.name), null, 2));
-            console.log(fn.source);
-
         } catch (e) {
             console.error(`Failed to compile function '${fn.name}': ${String(e)}`);
         }
@@ -247,7 +261,7 @@ export class MaterialLibraryEditor extends Subeditor<MaterialLibrary> {
         copy.name = pathUtils.basename(path, '.hmlib');
 
         if (fs.fileExists(path)) {
-            const existingRecord = game.library.getAssetRecord(libraryPath);
+            const existingRecord = game.library.getAssetRecordByPath(libraryPath);
             if (existingRecord) {
                 copy.id = existingRecord.id;
             }
@@ -261,10 +275,11 @@ export class MaterialLibraryEditor extends Subeditor<MaterialLibrary> {
             id: copy.id,
             path: libraryPath,
             type: MaterialLibrary,
+            name: copy.name,
             depends: []
         };
 
-        game.library.registerAsset(record);
+        game.library.persistAsset(record);
 
         this.asset = copy;
         this.updateWindowState(`Material Library - ${this.asset.name}`);

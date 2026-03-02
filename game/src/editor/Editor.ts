@@ -1,10 +1,7 @@
 import {Game} from "../Game";
 import type {Layer} from "../Layer";
-import {type Asset, AssetID, Texture, Material, Scene, MaterialLibrary} from "../assets";
+import {type Asset, AssetID, Class, Material, Texture} from "../assets";
 import type {Subeditor} from "./subeditors/Subeditor";
-import {materialEditorCreator, materialEditorLoader} from "./subeditors/materials/MaterialEditor";
-import {sceneEditorCreator, sceneEditorLoader} from "./subeditors/scenes/SceneEditor";
-import {materialLibraryEditorCreator, materialLibraryEditorLoader} from "./subeditors/material-libraries/MaterialLibraryEditor";
 import {Color} from "../Color";
 import {game} from "../main";
 import type {EditorTool} from "./Tool";
@@ -12,51 +9,39 @@ import {BindlessDebuggerTool} from "./tools/BindlessDebuggerTool";
 import {ContentBrowserTool} from "./tools/ContentBrowserTool";
 import {type AssetRecord, Library} from "../library/Library";
 import type {ConstructorType} from "../types";
-import {DebugLogTool} from "./tools/DebugLogTool";
+import {ConsoleTool} from "./tools/ConsoleTool";
 import {ThumbnailManager} from "./thumbnails/ThumbnailManager";
 import './thumbnails/generators';
-import {EditorModal} from "./Modal";
+import {EditorModal, type ModalContainer} from "./Modal";
+import {AssetEditorRegistry} from "./AssetEditorRegistry";
+import {ClassHierarchy} from "./ClassHierarchy";
+import {ClassHierarchyTool} from "./tools/ClassHierarchyTool";
+import {applyBuiltinEditorProperties} from "./editor-properties/builtins";
 
-const assetEditorLoaders: Map<ConstructorType<Asset>, (id: AssetID) => Promise<Subeditor<Asset>>> = new Map();
-
-assetEditorLoaders.set(Material, materialEditorLoader);
-assetEditorLoaders.set(Scene, sceneEditorLoader);
-assetEditorLoaders.set(MaterialLibrary, materialLibraryEditorLoader);
-
-const assetEditorConstructors: Map<ConstructorType<Asset>, () => Promise<Subeditor<Asset>>> = new Map();
-
-assetEditorConstructors.set(Material, materialEditorCreator);
-assetEditorConstructors.set(Scene, sceneEditorCreator);
-assetEditorConstructors.set(MaterialLibrary, materialLibraryEditorCreator);
-
-function getAssetCreateMenuLabel(assetType: ConstructorType<Asset>): string {
-    return assetType.name;
-}
-
-export class Editor implements Layer {
+export class Editor implements Layer, ModalContainer {
     windows: { window: UIWindow; onRender(): void; onDestroy?(): void }[] = [];
-    /**
-     * Windows that should render after everything else (typically modal/popups).
-     * Keep them separate so their draw order is always last.
-     */
-    modals: EditorModal[] = [];
+
     editors: Subeditor<Asset>[] = [];
     tools: EditorTool[] = [];
 
     rootWindow!: UIWindow;
     private rootWindowWrapper!: { window: UIWindow; onRender(): void };
 
-    debugLogTool!: DebugLogTool;
+    debugLogTool!: ConsoleTool;
 
     blackTexture!: Texture;
     dockingId: UIID = new UIID('GlobalDocking');
 
     library!: Library;
+    classHierarchy: ClassHierarchy = new ClassHierarchy();
 
     thumbnailManager: ThumbnailManager = new ThumbnailManager({
         cachePath: 'assets/.thumbnails',
         targetSize: new Vec2(256, 256)
     });
+
+    static assetEditorRegistry: AssetEditorRegistry = new AssetEditorRegistry();
+
     private creatingAssetEditors: Set<ConstructorType<Asset>> = new Set();
 
     async loadAssetEditor<
@@ -70,30 +55,44 @@ export class Editor implements Layer {
             }
         }
 
-        if (!(assetEditorLoaders.has(assetType))) {
+        console.log(`Loading asset editor for asset type ${assetType.name} with ID ${id.toString()}`);
+
+        const reg = Editor.assetEditorRegistry.getRegistrationByAssetClass(assetType);
+
+        if (!reg) {
             console.error(`No editor loader for asset type ${assetType.name}`);
             return null;
         }
 
-        const loader = assetEditorLoaders.get(assetType)!;
+        console.log(`Found editor registration for asset type ${assetType.name}`);
 
-        const assetEditor = await loader(id);
+        try {
+            const assetEditor = await reg.info.load(id);
 
-        if (!assetEditor) {
-            console.error(`Failed to load asset editor for asset type ${assetType.name}}`);
+            if (!assetEditor) {
+                console.error(`Failed to load asset editor for asset type ${assetType.name}}`);
+                return null;
+            }
+
+            console.log(`Loaded asset editor for asset type ${assetType.name}`);
+
+            this.editors.push(assetEditor);
+            return assetEditor;
+        } catch (e) {
+            console.error(`Failed to load asset editor for asset type ${assetType.name}: ${String(e)}`);
             return null;
         }
 
-        this.editors.push(assetEditor);
-        return assetEditor;
     }
 
     async createAssetEditor<
         T extends ConstructorType<Asset>>(
         assetType: T
     ): Promise<Subeditor<Asset> | null> {
-        if (!(assetEditorConstructors.has(assetType))) {
-            console.error(`No editor constructor for asset type ${assetType.name}`);
+        const reg = Editor.assetEditorRegistry.getRegistrationByAssetClass(assetType);
+
+        if (!reg) {
+            console.error(`No editor creator for asset type ${assetType.name}`);
             return null;
         }
 
@@ -103,9 +102,7 @@ export class Editor implements Layer {
 
         this.creatingAssetEditors.add(assetType);
 
-        const constructor = assetEditorConstructors.get(assetType)!;
-
-        const assetEditor = await constructor();
+        const assetEditor = await reg.info.create();
 
         if (!assetEditor) {
             console.error(`Failed to load asset editor for asset type ${assetType.name}}`);
@@ -119,8 +116,11 @@ export class Editor implements Layer {
     }
 
     async onAttach(game: Game) {
+        applyBuiltinEditorProperties();
+
         this.library = new Library('assets');
         await this.library.loadData('library.json');
+        await this.classHierarchy.loadOrRebuild(this.library);
         game.setLibrary(this.library);
 
         this.library.startWatching();
@@ -182,24 +182,38 @@ export class Editor implements Layer {
             }
         }));
 
-        this.tools.push(this.debugLogTool = new DebugLogTool({
-            title: "Debug Log",
+        // add Class Hierarchy tool
+        this.tools.push(new ClassHierarchyTool({
+            title: "Class Hierarchy",
+            editor: this,
+            onSelectClass: (node) => {
+                if (!node.isNative) {
+                    try {
+                        this.loadAssetEditor(Class, new AssetID(node.id));
+                    } catch {
+                        // ignore invalid IDs
+                    }
+                }
+            }
+        }));
+
+        this.tools.push(this.debugLogTool = new ConsoleTool({
             editor: this
         }));
 
         const _log = console.log.bind(console);
         console.log = (...args: any[]) => {
-            this.debugLogTool.addEntry(args.map(String).join(' '));
+            this.debugLogTool.addEntry(...args);
             _log(String(args[0]));
         }
         const _warn = console.warn.bind(console);
         console.warn = (...args: any[]) => {
-            this.debugLogTool.addEntry(args.map(String).join(' '));
+            this.debugLogTool.addEntry(...args);
             _warn(String(args[0]));
         }
         const _error = console.error.bind(console);
         console.error = (...args: any[]) => {
-            this.debugLogTool.addEntry(args.map(String).join(' '));
+            this.debugLogTool.addEntry(...args);
             _error(String(args[0]));
         }
         console.log("Editor initialized");
@@ -237,12 +251,12 @@ export class Editor implements Layer {
 
         this.tools = this.tools.filter(tool => tool.window.open);
 
-        // Render modal/overlay windows last so they stay on top.
-        for (const modal of this.modals) {
-            modal.onRender();
-        }
-
-        this.modals = this.modals.filter(modal => modal.window.open);
+        this.rootWindow.children = this.rootWindow.children.filter(child => {
+            if (child instanceof EditorModal) {
+                return child.popup.open;
+            }
+            return true;
+        });
     }
 
     onUpdate(deltaTime: number): void {
@@ -262,10 +276,10 @@ export class Editor implements Layer {
     }
 
     createMainMenu() {
-        const createMenuChildren = Array.from(assetEditorConstructors.keys())
-            .map((assetType) => ({
-                assetType,
-                label: getAssetCreateMenuLabel(assetType),
+        const createMenuChildren = Array.from(Editor.assetEditorRegistry.getRegistrations())
+            .map((reg) => ({
+                assetType: reg.info.assetClass,
+                label: reg.info.assetClass.name,
             }))
             .sort((a, b) => {
                 const la = a.label.toLocaleLowerCase();
@@ -319,5 +333,9 @@ export class Editor implements Layer {
                 })
             ]
         });
+    }
+
+    addModal(modal: EditorModal): void {
+        this.rootWindow.children.push(modal);
     }
 }

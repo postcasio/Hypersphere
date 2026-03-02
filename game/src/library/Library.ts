@@ -1,18 +1,23 @@
-import {AssetID, Asset} from "../assets";
+import {Asset, AssetID, AssetRef, Class} from "../assets";
 import type {ConstructorType} from "../types";
 import {z} from "zod";
 import type {Loader} from "../assets/loaders/Loader";
-import {AssetRef} from "../assets/AssetRef";
+import {Registry} from "../Registry";
+import {path as pathUtils} from "../utils";
+import {Hypergraph} from "../hypergraph/Hypergraph";
 
 
 const AssetRecordSchema = z.object({
     id: z.string().transform((val) => new AssetID(val)),
-    type: z.string().transform((val) => Library.getAssetClassByName(val)!),
+    name: z.string().optional().transform((val) => val ?? ''),
+    type: z.string().transform((val) => Library.assetClassRegistry.getById(new AssetID(val))!),
     path: z.string(),
-    depends: z.optional(z.array(z.string().transform((val) => new AssetID(val)))),
+    depends: z.array(z.string().transform((val) => new AssetID(val))).default([]),
 });
 
-export type AssetRecord = z.output<typeof AssetRecordSchema>;
+export type ScriptAssetRecord = z.output<typeof AssetRecordSchema>;
+
+export type AssetRecord = ScriptAssetRecord;
 
 const LibraryDataSchema = z.object({
     assets: z.array(AssetRecordSchema)
@@ -20,46 +25,39 @@ const LibraryDataSchema = z.object({
 
 export type LibraryData = z.infer<typeof LibraryDataSchema>;
 
+export interface AssetLibraryInfo {
+    loader?: Loader<Asset>;
+    icon?: string;
+}
+
 export class Library {
     rootPath: string;
 
+    static nativeAssets: Map<string, AssetRecord> = new Map();
     knownAssets: Map<string, AssetRecord> = new Map();
     loadedAssets: Map<string, WeakRef<AssetRef>> = new Map();
     inFlightAssets: Map<string, Promise<AssetRef>> = new Map();
 
-    static assetClassRegistry: Map<string, ConstructorType<Asset>> = new Map();
-    static loaderRegistry: Map<ConstructorType<Asset>, Loader<Asset>> = new Map();
+    static assetClassRegistry: Registry<ConstructorType<Asset>, AssetLibraryInfo> = new Registry();
 
     watcher?: FileWatcher;
-
-    static registerAssetClass<T extends Asset>(assetClass: ConstructorType<T>): void {
-        console.log(`Registering asset class: ${assetClass.name}`);
-
-        if (Library.assetClassRegistry.has(assetClass.name)) {
-            console.warn(`Asset class ${assetClass.name} is already registered.`);
-            return;
-        }
-
-        Library.assetClassRegistry.set(assetClass.name, assetClass);
-    }
-
-    static getAssetClassByName(name: string): ConstructorType<Asset> | undefined {
-        return Library.assetClassRegistry.get(name);
-    }
-
-    static registerLoader<T extends Asset>(assetClass: ConstructorType<T>, loader: Loader<T>): void {
-        console.log(`Registering loader for asset class: ${assetClass.name}`);
-        Library.loaderRegistry.set(assetClass, loader);
-    }
-
-    static getLoaderByAssetClass<T extends Asset>(assetClass: ConstructorType<T>): Loader<T> | undefined {
-        return Library.loaderRegistry.get(assetClass) as Loader<T> | undefined;
-    }
 
     constructor(rootPath: string) {
         this.rootPath = rootPath;
 
         console.log(`Library initialized with root path: ${this.rootPath}`);
+    }
+
+    static importNativeAssets() {
+        for (const registration of Hypergraph.classRegistry.getRegistrations()) {
+            Library.nativeAssets.set(registration.info.id.toString(), {
+                id: registration.info.id,
+                type: Class,
+                path: '',
+                name: registration.info.name || registration.info.id.toString(),
+                depends: []
+            });
+        }
     }
 
     startWatching() {
@@ -80,22 +78,6 @@ export class Library {
         this.watcher?.processEvents();
     }
 
-    static asset<T extends ConstructorType<Asset>>(target: T): T {
-        Library.registerAssetClass(target);
-
-        return target;
-    }
-
-    static loader<T extends Asset>(assetClass: ConstructorType<T>): (target: ConstructorType<Loader<T>>) => ConstructorType<Loader<T>> {
-        return (target: ConstructorType<Loader<T>>): ConstructorType<Loader<T>> => {
-            const loader = new target();
-            Library.registerLoader(assetClass, loader);
-
-            return target;
-        };
-    }
-
-
     async loadData(dataPath: string): Promise<void> {
         const text = await fs.readText(`${this.rootPath}/${dataPath}`);
         let raw: unknown;
@@ -115,14 +97,14 @@ export class Library {
         const data = result.data;
 
         // Populate knownAssets map from validated data
-        this.knownAssets.clear();
         for (const a of data.assets) {
             // Cast id to AssetID — schema validated it's a string
             this.knownAssets.set(a.id.toString(), {
                 id: a.id,
                 type: a.type,
                 path: a.path,
-                depends: a.depends?.slice() ?? [],
+                name: a.name || pathUtils.basename(a.path),
+                depends: a.depends.slice(),
             });
         }
     }
@@ -134,49 +116,75 @@ export class Library {
     // Implementation handling both overloads
     loadAsset<T extends Asset>(typeOrRecord: ConstructorType<T> | AssetRecord, assetId?: AssetID): Promise<AssetRef<T>> {
         // If first arg is an asset constructor (class), handle as (type, assetId)
-        let record: AssetRecord | undefined;
+        let id: AssetID;
 
         if (typeof typeOrRecord === 'function' && (typeOrRecord as any).prototype instanceof Asset) {
             if (!assetId) {
                 throw new Error('Asset ID is required when calling loadAsset with an asset class.');
             }
 
-            record = this.knownAssets.get(assetId.toString());
+            id = assetId;
         } else {
-            record = typeOrRecord as AssetRecord;
+            id = (typeOrRecord as AssetRecord).id;
         }
+
+
+        if (!id || id.equals(AssetID.Null)) {
+            throw new Error(`Asset not found: ${id}`);
+        }
+
+        if (this.inFlightAssets.has(id.toString())) {
+            return this.inFlightAssets.get(id.toString())! as Promise<AssetRef<T>>;
+        }
+
+        if (this.loadedAssets.has(id.toString())) {
+            const weakRef = this.loadedAssets.get(id.toString())!;
+            const assetRef = weakRef.deref();
+
+            if (assetRef) {
+                return Promise.resolve(assetRef as AssetRef<T>);
+            }
+        }
+
+        const classFactory = Hypergraph.classRegistry.getById(id);
+
+        if (classFactory) {
+            return classFactory(this).then((classAsset) => {
+                const ref: AssetRef<T> = new AssetRef(classAsset.id, classAsset as unknown as T);
+
+                this.loadedAssets.set(classAsset.id.toString(), new WeakRef(ref));
+                return ref;
+            });
+        }
+
+        const record = this.knownAssets.get(id.toString());
 
         if (!record) {
-            throw new Error(`Asset not found: ${assetId}`);
-        }
-
-        if (this.inFlightAssets.has(record.id.toString())) {
-            return this.inFlightAssets.get(record.id.toString())! as Promise<AssetRef<T>>;
+            throw new Error(`Asset not found: ${id}`);
         }
 
         const promise = new Promise<AssetRef<T>>((resolve, reject) => {
-            if (this.loadedAssets.has(record.id.toString())) {
-                const weakRef = this.loadedAssets.get(record.id.toString())!;
-                const assetRef = weakRef.deref();
-                if (assetRef) {
-                    resolve(assetRef as AssetRef<T>);
-                }
-            }
+            const reg = Library.assetClassRegistry.getRegistrationByItem(record.type)!;
 
-            const loader = Library.getLoaderByAssetClass(record.type);
+            const loader = reg.info.loader as Loader<T> | undefined;
 
             if (!loader) {
                 throw new Error(`No loader registered for asset type: ${record.type.name}`);
             }
 
-            (loader.load(this, record) as Promise<T>).then((asset: T) => {
+            loader.load(this, record).then((asset: T) => {
                 const ref = new AssetRef(record.id, asset);
 
                 this.loadedAssets.set(record.id.toString(), new WeakRef(ref));
                 this.inFlightAssets.delete(record.id.toString());
 
+                console.log(`Loaded asset: ${record.name} (${record.id.toString()})`, asset);
+
                 return ref;
-            }).then(resolve).catch(reject);
+            }).then(resolve).catch(() => {
+                this.inFlightAssets.delete(record.id.toString());
+                reject();
+            });
         });
 
         this.inFlightAssets.set(record.id.toString(), promise);
@@ -195,12 +203,12 @@ export class Library {
     }
 
     resolveAssetPath(assetRecord: AssetRecord) {
-        return `${this.rootPath}/${assetRecord.path}`;
+        return `${this.rootPath}/${(assetRecord as ScriptAssetRecord).path}`;
     }
 
-    getAssetRecord(path: string) {
+    getAssetRecordByPath(path: string) {
         for (const assetRecord of this.knownAssets.values()) {
-            if (assetRecord.path === path) {
+            if ((assetRecord as ScriptAssetRecord).path === path) {
                 return assetRecord;
             }
         }
@@ -209,33 +217,59 @@ export class Library {
     }
 
     getAssetRecordById(id: AssetID): AssetRecord | null {
+        const native = Library.nativeAssets.get(id.toString());
+        if (native) {
+            return native;
+        }
         const record = this.knownAssets.get(id.toString());
         return record ? record : null;
     }
 
     getAssetIdByPath(path: string): AssetID | null {
-        const record = this.getAssetRecord(path);
+        const record = this.getAssetRecordByPath(path);
         return record ? record.id : null;
     }
 
-    registerAsset(record: AssetRecord) {
+    persistAsset(record: AssetRecord) {
+        console.log(`Persisting asset: ${record.id.toString()} (${JSON.stringify(record)})`);
+        console.log(record.type.name);
         this.knownAssets.set(record.id.toString(), record);
 
         this.commit();
     }
 
+    registerAsset(record: AssetRecord) {
+        this.knownAssets.set(record.id.toString(), record);
+    }
+
     async commit() {
         const serialized: z.input<typeof LibraryDataSchema> = {
-            assets: Array.from(this.knownAssets.values()).map(asset => ({
-                id: asset.id.toString(),
-                type: asset.type.name,
-                path: asset.path,
-                depends: asset.depends?.map(id => id.toString())
-            }))
+            assets: this.getAssetRecords()
+                .map((asset) => {
+                    const typeId = Library.assetClassRegistry.getId(asset.type);
+                    console.log(`Type ID for asset ${asset.id.toString()}: ${typeId?.toString()}`);
+
+                    return {
+                        id: asset.id.toString(),
+                        type: typeId!.toString(),
+                        path: asset.path,
+                        name: asset.name,
+                        depends: asset.depends.map(id => id.toString())
+                    }
+                })
         };
 
         const json = JSON.stringify(serialized, null, 4);
 
         await fs.writeText(`${this.rootPath}/library.json`, json);
+    }
+
+    getAssetRecords() {
+        return Array.from(this.knownAssets.values()).concat(Array.from(Library.nativeAssets.values()));
+    }
+
+    static getAssetIcon(type: ConstructorType<Asset>): string | undefined {
+        const reg = Library.assetClassRegistry.getRegistrationByItem(type);
+        return reg?.info.icon;
     }
 }

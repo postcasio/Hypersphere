@@ -21,6 +21,9 @@ export class MaterialThumbnailGenerator implements AssetThumbnailGenerator<Mater
 
         await asset.initialize();
 
+        // Create material instance for rendering
+        const materialInstance = await asset.createInstance();
+
         const world = new World();
 
         const camera = new Camera();
@@ -34,7 +37,7 @@ export class MaterialThumbnailGenerator implements AssetThumbnailGenerator<Mater
         world.addComponent(sphere, new StaticMeshComponent()).staticMesh = StaticMesh.fromGeometry({
             name: "ThumbnailSphere",
             id: AssetID.Null,
-            geometry: (new SphereGeometry({radius: 1, material: asset, heightSegments: 64, widthSegments: 64})),
+            geometry: (new SphereGeometry({radius: 1, materialInstance, heightSegments: 64, widthSegments: 64})),
         });
 
         const environment = world.createEntity();

@@ -91,10 +91,14 @@ export class MaterialEnumType<T = any> extends MaterialValueType<T, ConstructorT
         }
     }
 
-    static deserialize(data: unknown): any[] {
+    static async deserialize(data: unknown): Promise<any[]> {
         const parsed = SerializeMaterialEnumTypeSchema.parse(data);
 
         return parsed.id ? [MaterialGraph.enumRegistry.getById(parsed.id)] : [];
+    }
+
+    clone() {
+        return new MaterialEnumType(this.enumObj);
     }
 }
 

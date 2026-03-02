@@ -48,6 +48,10 @@ export class MaterialTexture2DType extends MaterialValueType<AssetID, Constructo
     deserializeValue(data: unknown): Value<MaterialTexture2DType> {
         return new Value({type: this as MaterialTexture2DType, data: new AssetID(String(data))});
     }
+
+    clone() {
+        return new MaterialTexture2DType();
+    }
 }
 
 export function texture2D() {

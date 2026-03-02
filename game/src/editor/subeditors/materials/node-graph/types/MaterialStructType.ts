@@ -88,10 +88,14 @@ export class MaterialStructType<T = any> extends MaterialValueType<T> {
         }
     }
 
-    static deserialize(data: unknown): any[] {
+    static async deserialize(data: unknown): Promise<any[]> {
         const parsed = SerializeMaterialStructTypeSchema.parse(data);
 
         return parsed.id ? [MaterialGraph.structRegistry.getById(parsed.id)] : [];
+    }
+
+    clone() {
+        return new MaterialStructType<T>(this.structObj);
     }
 }
 

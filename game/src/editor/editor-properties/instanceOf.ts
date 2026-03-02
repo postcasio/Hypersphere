@@ -26,25 +26,27 @@ export class InstanceOfType<T extends object> extends EditorPropertyTypeImpl<T> 
                     const assetTarget = new UIAssetDropTarget({
                         id: `${options.id}.assetDropTarget`,
                         assetClass: ctor as ConstructorType<Asset>,
-                        value: (options.object as Asset).id
+                        value: (options.object as Asset | undefined)?.id
                     });
 
                     node.children.push(assetTarget);
                     container.children.push(node);
                 }
 
-                const node = buildPropertyListFromObject(
-                    {
-                        object: options.object,
-                        id: `${options.id}`,
-                        heading: options.label,
-                        onChange: () => {
-                            options.onChange(options.object);
+                if (options.object) {
+                    const node = buildPropertyListFromObject(
+                        {
+                            object: options.object,
+                            id: `${options.id}`,
+                            heading: options.label,
+                            onChange: () => {
+                                options.onChange(options.object);
+                            }
                         }
-                    }
-                );
+                    );
 
-                container.children.push(node);
+                    container.children.push(node);
+                }
                 return container;
             }
 

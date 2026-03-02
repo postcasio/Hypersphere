@@ -64,6 +64,8 @@ declare interface UITextFieldOptions {
     readOnly?: boolean;
     /** Optional width in pixels passed to ImGui::SetNextItemWidth before rendering the text field. */
     width?: number;
+    /** Event that is fired when Enter is pressed in the text field */
+    onEnter?: () => void;
 }
 
 declare class UITextField extends UIWidget {
@@ -76,6 +78,8 @@ declare class UITextField extends UIWidget {
     /** Whether the text field is read-only (not editable). */
     readOnly: boolean;
     width: number;
+    /** Optional onEnter callback. Setting this replaces the existing callback. */
+    onEnter?: () => void;
 
     /** Construct a UITextField with optional options. */
     constructor(options?: UITextFieldOptions);
@@ -561,6 +565,8 @@ declare class UISection extends UIContainer {
 
 /** Options for constructing a UIScrollableContainer. */
 declare interface UIScrollableContainerOptions {
+    /** Visible width in pixels. If omitted or zero, container auto-sizes. */
+    width?: number;
     /** Visible height in pixels. If omitted or zero, container auto-sizes and does not scroll. */
     height?: number;
     /** Optional children for the scrollable container. */
@@ -570,6 +576,7 @@ declare interface UIScrollableContainerOptions {
 }
 
 declare class UIScrollableContainer extends UIContainer {
+    width: number;
     height: number;
 
     /** Construct a UIScrollableContainer with optional styling options. */
@@ -609,6 +616,11 @@ declare interface UIPropertyListOptions {
     fieldWidget?: UIWidget;
     /** Optional children for the property list. */
     children?: (UIPropertyListNode | UIPropertyListItem)[];
+    selectable?: boolean;
+    selected?: boolean | (() => boolean);
+    onSelect?: (selected: boolean) => void;
+    /* Disable full width behavior */
+    inline?: boolean;
 }
 
 declare class UIPropertyItem extends UIContainer {
@@ -634,6 +646,8 @@ declare class UIPropertyList extends UIContainer<UIPropertyListNode | UIProperty
     onChange?: (expanded: boolean) => void;
     /** Optional widget to render in the heading's second column. */
     fieldWidget?: UIWidget;
+    /* Disable full width behavior */
+    inline?: boolean;
 
     constructor(options?: UIPropertyListOptions);
 
@@ -970,12 +984,14 @@ declare interface UIBrickOptions {
     /** Optional children for the brick container. */
     children?: UIWidget[];
     width?: number;
+    popup?: UIPopup;
 }
 
 declare class UIBrick extends UIContainer {
     readonly id: string;
     left?: UIWidget;
     width: number;
+    popup?: UIPopup;
 
     constructor(options: UIBrickOptions);
 }
@@ -1070,10 +1086,14 @@ declare class UIObjectListItem extends UIContainer {
 }
 
 declare interface UIHorizontalContainerOptions<T extends UIWidget = UIWidget> {
+    id?: string;
     children?: T[];
 }
 
 declare class UIHorizontalContainer<T> extends UIContainer<T> {
+    /** Optional identifier for the horizontal container. */
+    id?: string;
+
     constructor(options?: UIHorizontalContainerOptions<T>);
 }
 
@@ -1250,6 +1270,10 @@ declare interface UIPopupOptions {
     id?: UIID;
     /** Optional children to populate the popup. */
     children?: UIWidget[];
+    /** Modal popup */
+    modal?: boolean;
+    /** Modal title */
+    title?: string;
 }
 
 /** Popup widget (ImGui popup wrapper). */
@@ -1259,6 +1283,12 @@ declare class UIPopup extends UIContainer {
 
     /** Whether the popup is open. Setting this to true will open the popup. */
     open: boolean;
+
+    /** If true, the popup is modal. */
+    modal: boolean;
+
+    /** Modal title */
+    title: string;
 
     constructor(options?: UIPopupOptions);
 

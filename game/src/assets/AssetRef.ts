@@ -1,5 +1,4 @@
 import type {Asset} from "./Asset";
-import type {AssetRecord} from "../library/Library";
 import type {AssetID} from "./AssetID";
 
 export class AssetRef<T extends Asset = Asset> {

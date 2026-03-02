@@ -8,7 +8,7 @@ import type {Compiler} from "../compiler/Compiler";
 import type {MaterialValueType} from "../types/MaterialValueType";
 import {AssetID} from "../../../../../assets";
 import {MaterialGraph} from "../MaterialGraph";
-import type {RegistryRegistrationOptions} from "../../../../Registry";
+import type {RegistryRegistrationOptions} from "../../../../../Registry";
 import type {ConstructorType} from "../../../../../types";
 import {structOf} from "../types/MaterialStructType";
 import {SceneBufferDesc} from "../../../../../render/SceneRenderer";
@@ -147,7 +147,6 @@ export class MaterialInputNode extends MaterialNode {
 
         const outId = compiler.getAttributeIdentifier(outAttr);
 
-        console.log(`Input type is ${this.inputAttr.fieldWidget!.value}`);
         switch (this.inputAttr.fieldWidget!.value) {
             case FragmentInput.FragPos:
                 return [`${outAttr.type.getGlslName()} ${outId} = FragPos;`];

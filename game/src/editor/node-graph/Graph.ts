@@ -1,5 +1,10 @@
 import type {Node} from "./Node";
-import {type Attribute, AttributeIO} from "./Attribute";
+import {type Attribute, AttributeIO, type AttributeValueType} from "./Attribute";
+import {GraphTypeConfigurationModal} from "./GraphTypeConfigurationModal";
+import type {Editor} from "../Editor";
+import {game} from "../../main";
+import type {ValueType} from "./ValueType";
+import type {ModalContainer} from "../Modal";
 
 export type GraphId = number;
 
@@ -18,9 +23,13 @@ export interface GraphOptions<T extends Attribute> {
     onLinkCreated?: (fromAttribute: T, toAttribute: T) => void;
     onLinkDestroyed?: (fromAttribute: T, toAttribute: T) => void;
     onLinkStarted?: (fromAttribute: T) => void;
+    container: ModalContainer;
 }
 
 export abstract class Graph<T extends Node<Attribute>> {
+    container: ModalContainer;
+
+
     widget: UINodeEditor;
 
     nodes: T[] = [];
@@ -39,7 +48,8 @@ export abstract class Graph<T extends Node<Attribute>> {
         return this.nextId++;
     }
 
-    protected constructor(options?: GraphOptions<NodeAttributeType<T>>) {
+    protected constructor(options: GraphOptions<NodeAttributeType<T>>) {
+        this.container = options.container;
         this.widget = new UINodeEditor({
             id: options?.id ?? 'NodeGraph',
             onLinkCreated: (firstAttributeId, secondAttributeId) => {
@@ -258,4 +268,28 @@ export abstract class Graph<T extends Node<Attribute>> {
     attributeChanged(attribute: NodeAttributeType<T>) {
         this.onAttributeChange?.(attribute);
     }
+
+    isEmpty(): boolean {
+        return this.nodes.length === 0;
+    }
+
+    // openTypeConfigurationModal(type: ValueType, id: string) {
+    //     return new Promise<void>((resolve) => {
+    //         const info = type.getConfigurationModal(id);
+    //
+    //         const modal = new GraphTypeConfigurationModal({
+    //             container: this.container,
+    //             id: `TypeConfigModal.${type.name}`,
+    //             info: info ?? { contents: new UIText({ text: "No configurable options for this type." }) },
+    //             onConfirm: () => {
+    //                 resolve();
+    //             },
+    //             onCancel: () => {
+    //                 resolve();
+    //             }
+    //         });
+    //
+    //         this.container.addModal(modal);
+    //     });
+    // }
 }

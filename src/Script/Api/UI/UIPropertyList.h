@@ -15,8 +15,18 @@ namespace HS::Script::Api::UI
             bool Expanded{false};
             // Optional JS callback when expanded state changes
             JS::Heap<JSObject*> OnChangeCb{nullptr};
+            // Optional JS callback when the heading label is clicked/selected
+            JS::Heap<JSObject*> OnSelectCb{nullptr};
             // Optional Field widget to render in the heading's second column
             JS::Heap<JSObject*> FieldWidget{nullptr};
+
+            // UIPropertyItem-style selection support for the heading label
+            bool Selectable{false};
+            // Can be a boolean or a callable that resolves to truthy/falsey
+            JS::Heap<JS::Value> Selected{JS::BooleanValue(false)};
+
+            // Optional: when true, the Value column uses WidthStretch (no fixed width)
+            bool Inline{false};
         };
 
         enum Slots { DataSlot = UIContainer::Slots::SlotCount, SlotCount };
@@ -40,8 +50,16 @@ namespace HS::Script::Api::UI
         static bool JSSetExpanded(JSContext* cx, u32 argc, JS::Value* vp);
         static bool JSGetOnChange(JSContext* cx, u32 argc, JS::Value* vp);
         static bool JSSetOnChange(JSContext* cx, u32 argc, JS::Value* vp);
+        static bool JSGetOnSelect(JSContext* cx, u32 argc, JS::Value* vp);
+        static bool JSSetOnSelect(JSContext* cx, u32 argc, JS::Value* vp);
         static bool JSGetFieldWidget(JSContext* cx, u32 argc, JS::Value* vp);
         static bool JSSetFieldWidget(JSContext* cx, u32 argc, JS::Value* vp);
+        static bool JSGetSelectable(JSContext* cx, u32 argc, JS::Value* vp);
+        static bool JSSetSelectable(JSContext* cx, u32 argc, JS::Value* vp);
+        static bool JSGetSelected(JSContext* cx, u32 argc, JS::Value* vp);
+        static bool JSSetSelected(JSContext* cx, u32 argc, JS::Value* vp);
+        static bool JSGetInline(JSContext* cx, u32 argc, JS::Value* vp);
+        static bool JSSetInline(JSContext* cx, u32 argc, JS::Value* vp);
 
         static constexpr JSFunctionSpec Methods[] = {
             JS_FN("render", JSFuncRender, 0, 0),
@@ -53,7 +71,11 @@ namespace HS::Script::Api::UI
             JS_PSGS("id", JSGetId, JSSetId, JSPROP_ENUMERATE),
             JS_PSGS("expanded", JSGetExpanded, JSSetExpanded, JSPROP_ENUMERATE),
             JS_PSGS("onChange", JSGetOnChange, JSSetOnChange, JSPROP_ENUMERATE),
+            JS_PSGS("onSelect", JSGetOnSelect, JSSetOnSelect, JSPROP_ENUMERATE),
             JS_PSGS("fieldWidget", JSGetFieldWidget, JSSetFieldWidget, JSPROP_ENUMERATE),
+            JS_PSGS("selectable", JSGetSelectable, JSSetSelectable, JSPROP_ENUMERATE),
+            JS_PSGS("selected", JSGetSelected, JSSetSelected, JSPROP_ENUMERATE),
+            JS_PSGS("inline", JSGetInline, JSSetInline, JSPROP_ENUMERATE),
             JS_PS_END
         };
 

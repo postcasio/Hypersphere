@@ -12,15 +12,16 @@ export const TextureDataSchema = z.object({
     dataAsset: z.string().transform((val => new AssetID(val))),
 });
 
-@Library.loader(Texture)
 export class TextureLoader implements Loader<Texture> {
     async load(library: Library, assetRecord: AssetRecord): Promise<Texture> {
+        console.log(`Loading texture asset: ${assetRecord.name} (${assetRecord.id.toString()}) from path: ${assetRecord.path}`)
         const assetPath = library.resolveAssetPath(assetRecord);
         const name = path.filename(assetPath);
         const text = await fs.readText(assetPath);
         const raw = JSON.parse(text);
         const texData = TextureDataSchema.parse(raw);
 
+        console.log(`Parsed texture data`, texData);
         const tex = await Texture.createFromFile({
             name,
             id: assetRecord.id,

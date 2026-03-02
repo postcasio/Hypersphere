@@ -4,13 +4,12 @@ import {Node} from "./Node";
 import type {Attribute, AttributeValueType} from "./Attribute";
 import type {ValueType} from "./ValueType";
 import type {ConstructorType} from "../../types";
-import {MaterialGraph} from "../subeditors/materials/node-graph/MaterialGraph";
 import {AssetID} from "../../assets/AssetID";
 import type {MaterialValueType} from "../subeditors/materials/node-graph/types/MaterialValueType";
-import type {Registry} from "../Registry";
+import type {Registry} from "../../Registry";
 
-const SerializedTypeSchema = z.object({
-    id: z.string().transform(v => new AssetID(v)),
+export const SerializedTypeSchema = z.object({
+    id: z.string(),
     args: z.any()
 });
 
@@ -28,20 +27,21 @@ const SerializedAttributeSchema = z.object({
     isParameterized: z.boolean().optional(),
     parameterName: z.string().optional(),
     isModifiable: z.boolean().optional(),
-    fieldOnly: z.boolean().optional()
+    fieldOnly: z.boolean().optional(),
+    configurableType: z.boolean().optional(),
 });
 
 type SerializedAttribute = z.input<typeof SerializedAttributeSchema>;
 
 const SerializedNodeSchema = z.object({
     id: z.number(),
-    nodeId: z.string().optional().transform(v => new AssetID(v)),
+    nodeId: z.string().optional(),
     name: z.string().optional(),
     attributes: z.array(SerializedAttributeSchema),
     attributeRefs: z.record(z.string(), z.number().optional()),
     assetRefs: z.record(z.string(), z.string().optional()).optional(),
     alwaysOpen: z.boolean().optional(),
-    position: z.tuple([z.number(), z.number()]).transform(v => new Vec2(...v)),
+    position: z.tuple([z.number(), z.number()])
 });
 
 type SerializedNode = z.input<typeof SerializedNodeSchema>;
@@ -54,13 +54,35 @@ const SerializedEdgeSchema = z.object({
 type SerializedEdge = z.input<typeof SerializedEdgeSchema>;
 
 export const SerializedGraphSchema = z.object({
-    version: z.number().default(1),
     nextId: z.number(),
     nodes: z.array(SerializedNodeSchema),
     edges: z.array(SerializedEdgeSchema),
 });
 
 export type SerializedGraph = z.input<typeof SerializedGraphSchema>;
+
+export function serializeType(type: ValueType, typeRegistry: Registry<ConstructorType<ValueType>>): SerializedType {
+    const typeId = typeRegistry.getId(type.constructor as ConstructorType<AttributeValueType<NodeAttributeType<Node<Attribute>>>>);
+
+    if (!typeId) {
+        throw new Error(`Serializer.serializeType: type not registered: ${type.constructor.name}`);
+    }
+
+    return {
+        id: typeId.toString(),
+        args: type.serialize()
+    };
+}
+
+export async function deserializeType(serializedType: SerializedType, typeRegistry: Registry<ConstructorType<ValueType>>): Promise<ValueType> {
+    // Construct the ValueType for this attribute via registry
+    const type = typeRegistry.getById(new AssetID(serializedType.id))!;
+    const typeInstance = new type(...await ((type as any).deserialize(serializedType.args)));
+    if (!typeInstance) {
+        throw new Error(`Serializer.deserializeGraph: no type registration for id ${String(serializedType.id)}; skipping attribute ${serializedType.id}`);
+    }
+    return typeInstance;
+}
 
 export class Serializer {
     /**
@@ -86,9 +108,9 @@ export class Serializer {
                     id: attr.id,
                     ioType: attr.ioType,
                     title: attr.title,
-                    type: this.serializeType(attr.type, typeRegistry),
+                    type: serializeType(attr.type, typeRegistry),
                     validTypes: (attr.validTypes ?? []).map((t: ValueType) => {
-                        const tId = MaterialGraph.typeRegistry.getId(t.constructor as ConstructorType<MaterialValueType>);
+                        const tId = typeRegistry.getId(t.constructor as ConstructorType<MaterialValueType>);
                         if (!tId) {
                             throw new Error(`Serializer.serializeGraph: valid attribute type not registered: ${t.constructor.name}`);
                         }
@@ -102,7 +124,8 @@ export class Serializer {
                     isParameterized: attr.isParameterized,
                     parameterName: attr.parameterName,
                     isModifiable: attr.isModifiable,
-                    fieldOnly: attr.fieldOnly
+                    fieldOnly: attr.fieldOnly,
+                    configurableType: attr.configurableType
                 }
             });
 
@@ -131,7 +154,6 @@ export class Serializer {
         }));
 
         return {
-            version: 1,
             nextId: graph.nextId,
             nodes,
             edges,
@@ -155,12 +177,14 @@ export class Serializer {
 
         // Create nodes
         for (const nodeJSON of parsed.nodes) {
-            const registration = nodeRegistry.getRegistrationById(nodeJSON.nodeId);
+            const nodeId = new AssetID(nodeJSON.nodeId);
+
+            const registration = nodeRegistry.getRegistrationById(nodeId);
             if (!registration) {
-                throw new Error(`Serializer.deserializeGraph: no node registration for id ${nodeJSON.nodeId}`);
+                throw new Error(`Serializer.deserializeGraph: no node registration for id ${nodeId}`);
             }
 
-            const newNode = new (nodeRegistry.getById(nodeJSON.nodeId)!)({
+            const newNode = new (nodeRegistry.getById(nodeId)!)({
                 id: nodeJSON.id,
                 graph: targetGraph,
                 name: nodeJSON.name,
@@ -186,26 +210,14 @@ export class Serializer {
                 const sAttr = nodeJSON.attributes[i]!;
 
                 // Construct the ValueType for this attribute via registry
-                const type = typeRegistry.getById(sAttr.type.id)!;
-                const typeInstance = new type(...(type as any).deserialize(sAttr.type.args));
-                if (!typeInstance) {
-                    throw new Error(`Serializer.deserializeGraph: no type registration for id ${String(sAttr.type.id)}; skipping attribute ${sAttr.id}`);
-                }
-
+                const typeInstance = await deserializeType(sAttr.type, typeRegistry);
 
                 // Instantiate any valid types provided in the serialized data
-                const validTypesInstances = (sAttr.validTypes ?? []).map(
-                    ({id, args}) => {
-                        const type = typeRegistry.getById(id)!;
-                        const typeInstance = new type(...(type as any).deserialize(args));
-
-                        if (!typeInstance) {
-                            throw new Error(`Serializer.deserializeGraph: no type registration for id ${String(id)}; skipping valid type for attribute ${sAttr.id}`);
-                        }
-
-                        return typeInstance;
+                const validTypesInstances = await Promise.all((sAttr.validTypes ?? []).map(
+                    async (vt) => {
+                        return await deserializeType(vt, typeRegistry);
                     }
-                );
+                ));
 
                 const deserializedValue = typeInstance.deserializeValue(sAttr.value);
 
@@ -219,7 +231,8 @@ export class Serializer {
                     value: deserializedValue,
                     isParameterizable: sAttr.isParameterizable ?? false,
                     isModifiable: sAttr.isModifiable ?? true,
-                    fieldOnly: sAttr.fieldOnly ?? false
+                    fieldOnly: sAttr.fieldOnly ?? false,
+                    configurableType: sAttr.configurableType ?? false
                 });
 
                 // Restore parameterization flags
@@ -286,7 +299,7 @@ export class Serializer {
 
             newNode.attachAttributeEvents();
 
-            newNode.widget.position = nodeJSON.position;
+            newNode.widget.position = new Vec2(...nodeJSON.position);
             newNode.name = nodeJSON.name ?? newNode.name;
             newNode.widget.title = newNode.name;
 
@@ -320,18 +333,5 @@ export class Serializer {
 
         // Ensure nextId is set so future created ids won't collide
         targetGraph.nextId = parsed.nextId;
-    }
-
-    serializeType(type: ValueType, typeRegistry: Registry<ConstructorType<ValueType>>): SerializedType {
-        const typeId = typeRegistry.getId(type.constructor as ConstructorType<AttributeValueType<NodeAttributeType<Node<Attribute>>>>);
-
-        if (!typeId) {
-            throw new Error(`Serializer.serializeType: type not registered: ${type.constructor.name}`);
-        }
-
-        return {
-            id: typeId.toString(),
-            args: type.serialize()
-        };
     }
 }

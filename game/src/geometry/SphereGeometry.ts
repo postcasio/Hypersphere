@@ -1,5 +1,5 @@
 import {Geometry} from "./Geometry";
-import {Material} from "../assets/Material";
+import {MaterialInstance} from "../assets/MaterialInstance";
 import {vertexBufferLayout} from "../RenderContext";
 
 export interface SphereGeometryOptionsSingleMaterial {
@@ -10,7 +10,7 @@ export interface SphereGeometryOptionsSingleMaterial {
     phiLength?: number; // longitude sweep (radians)
     thetaStart?: number; // latitude start (radians)
     thetaLength?: number; // latitude sweep (radians)
-    material: Material;
+    materialInstance: MaterialInstance;
 }
 
 export interface SphereGeometryOptionsMultiMaterial {
@@ -21,7 +21,7 @@ export interface SphereGeometryOptionsMultiMaterial {
     phiLength?: number;
     thetaStart?: number;
     thetaLength?: number;
-    materials: Material[]; // split by longitude slices
+    materialInstances: MaterialInstance[]; // split by longitude slices
 }
 
 export type SphereGeometryOptions = SphereGeometryOptionsSingleMaterial | SphereGeometryOptionsMultiMaterial;
@@ -39,17 +39,17 @@ export class SphereGeometry extends Geometry {
         const thetaStart = (options as any).thetaStart ?? 0.0;
         const thetaLength = (options as any).thetaLength ?? Math.PI;
 
-        // Materials
-        let materials: Material[];
+        // MaterialInstances
+        let materialInstances: MaterialInstance[];
         let multiMaterial = false;
-        if ("material" in options) {
-            materials = [options.material];
+        if ("materialInstance" in options) {
+            materialInstances = [options.materialInstance];
         } else {
-            if (!options.materials || options.materials.length === 0) throw new Error("SphereGeometry requires at least one material");
-            materials = options.materials.slice();
-            multiMaterial = materials.length > 1;
-            if (multiMaterial && (widthSegments % materials.length !== 0)) {
-                throw new Error(`When providing multiple materials, widthSegments (${widthSegments}) must be divisible by materials.length (${materials.length})`);
+            if (!options.materialInstances || options.materialInstances.length === 0) throw new Error("SphereGeometry requires at least one materialInstance");
+            materialInstances = options.materialInstances.slice();
+            multiMaterial = materialInstances.length > 1;
+            if (multiMaterial && (widthSegments % materialInstances.length !== 0)) {
+                throw new Error(`When providing multiple materialInstances, widthSegments (${widthSegments}) must be divisible by materialInstances.length (${materialInstances.length})`);
             }
         }
 
@@ -61,7 +61,7 @@ export class SphereGeometry extends Geometry {
         const verticesBuffer = new ArrayBuffer(vertexCount * vertexBufferLayout.stride);
         const indicesBuffer = new ArrayBuffer(indexCount * Uint32Array.BYTES_PER_ELEMENT);
 
-        super(verticesBuffer, indicesBuffer, materials);
+        super(verticesBuffer, indicesBuffer, materialInstances);
 
         const indicesArray = new Uint32Array(this.indices);
         let nextVertex = 0;
@@ -119,7 +119,7 @@ export class SphereGeometry extends Geometry {
         }
 
         // Prepare material slicing bookkeeping
-        const materialCount = materials.length;
+        const materialCount = materialInstances.length;
         const sliceWidth = multiMaterial ? (widthSegments / materialCount) : widthSegments;
         const matStart: number[] = new Array(materialCount).fill(-1);
         const matCount: number[] = new Array(materialCount).fill(0);

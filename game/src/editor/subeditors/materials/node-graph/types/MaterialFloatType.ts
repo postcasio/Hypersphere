@@ -46,6 +46,10 @@ export class MaterialFloatType extends MaterialValueType<number, ConstructorType
     deserializeValue(data: unknown): Value<MaterialFloatType> {
         return new Value({type: this as MaterialFloatType, data: data as number });
     }
+
+    clone() {
+        return new MaterialFloatType();
+    }
 }
 
 export function float() {

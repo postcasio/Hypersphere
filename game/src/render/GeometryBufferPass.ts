@@ -123,7 +123,7 @@ export class GeometryBufferPass {
 
             const mesh = smc.staticMesh;
 
-            if (!mesh || !mesh.materials.length) {
+            if (!mesh || !mesh.materialInstances.length) {
                 continue;
             }
 
@@ -151,13 +151,13 @@ export class GeometryBufferPass {
             this.modelBuffer.normal = mat4tmp;
 
             for (const submesh of mesh.submeshes) {
-                const material = mesh.materials[submesh.materialIndex % mesh.materials.length];
+                const materialInstance = mesh.materialInstances[submesh.materialIndex % mesh.materialInstances.length];
 
-                if (!material) {
+                if (!materialInstance) {
                     continue;
                 }
 
-                material.bind(cmd, options.globalBindlessDescriptorSet, options.sceneDescriptorSet, this.modelBuffer);
+                materialInstance.bind(cmd, options.globalBindlessDescriptorSet, options.sceneDescriptorSet, this.modelBuffer);
 
                 cmd.drawIndexed(submesh.indexCount, 1, submesh.baseIndex, submesh.baseVertex, 0);
             }

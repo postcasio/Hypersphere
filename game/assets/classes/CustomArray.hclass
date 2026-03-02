@@ -1,0 +1,24 @@
+{
+  "name": "CustomArray",
+  "script": {
+    "code": "const parentCtor = await game.library.loadAsset(Class, new AssetID('61608b73-3163-49d4-89d0-a0a2342845bf'));\nexport class NewActorClass extends parentCtor {}"
+  },
+  "parent": "61608b73-3163-49d4-89d0-a0a2342845bf",
+  "parentType": {
+    "id": "e75d7d03-bf5f-4be5-aec4-6a21a553cf64",
+    "args": {
+      "classAssetID": "61608b73-3163-49d4-89d0-a0a2342845bf",
+      "templateArgs": [
+        {
+          "id": "e75d7d03-bf5f-4be5-aec4-6a21a553cf64",
+          "args": {
+            "classAssetID": "448753fe-781d-48f5-97f1-faa8eb4e2c1e",
+            "templateArgs": []
+          }
+        }
+      ]
+    }
+  },
+  "methods": [],
+  "properties": []
+}

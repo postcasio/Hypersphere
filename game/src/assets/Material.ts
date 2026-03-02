@@ -1,14 +1,9 @@
 import {Asset} from "./Asset";
-import {type ModelBuffer, ModelBufferDesc} from "../render/GeometryBufferPass";
+import {ModelBufferDesc} from "../render/GeometryBufferPass";
 import {vertexBufferLayout} from "../RenderContext";
-import {Texture} from "./Texture";
 import {type Infer, type StructInstance, type StructSchema} from "../StructDesc";
 import {SceneRenderer} from "../render/SceneRenderer";
 import {AssetID} from "./AssetID";
-import {game} from "../main";
-import type {BindlessTexture} from "../render/BindlessTextureSet";
-import {PerFrameResource} from "../render/PerFrameResource";
-import type {ConstructorType} from "../types";
 import {Library} from "../library/Library";
 import {
     EDITOR_PROPERTIES_FOR,
@@ -16,12 +11,9 @@ import {
     type EditorPropertyData,
     instanceOfSchema
 } from "../editor/editor-properties";
-import type {AssetRef} from "./AssetRef";
-
-export interface MaterialTexture {
-    name: string;
-    texture: AssetRef<Texture>;
-}
+import {MaterialLoader} from "./loaders/Material";
+import {MaterialInstance} from "./MaterialInstance";
+import {game} from "../main";
 
 export interface TextureUniform {
     name: string;
@@ -37,21 +29,26 @@ export interface MaterialOptions<T extends StructSchema = StructSchema> {
     id: AssetID;
 }
 
-@Library.asset
+@Library.assetClassRegistry.register({
+    id: new AssetID('f1199b6b-991a-4332-8bfe-11a01722c561'),
+    name: 'Material',
+    description: 'A material asset defining surface properties for rendering.',
+    loader: new MaterialLoader(),
+    icon: UIIcon.Texture,
+})
 export class Material<T extends StructSchema = StructSchema> extends Asset {
     pipeline!: DynamicGraphicsPipeline;
     pipelineLayout!: PipelineLayout;
 
-    uniforms?: StructInstance<Infer<T>>;
+    // Schema and defaults - these define the material's uniform structure
     uniformsSchema?: T;
-    uniformsBuffer?: PerFrameResource<ConstructorType<Buffer>>;
+    defaultUniforms?: StructInstance<Infer<T>>;
     textureUniforms: TextureUniform[] = [];
-    textures: (BindlessTexture | undefined)[] = [];
 
     fragmentShader?: ArrayBuffer;
 
-    uniformDescriptorSetLayout!: DescriptorSetLayout;
-    uniformDescriptorSet!: PerFrameResource<ConstructorType<DescriptorSet>>;
+    // Descriptor set layout for uniform buffer (shared by all instances)
+    uniformDescriptorSetLayout?: DescriptorSetLayout;
 
     constructor(options: MaterialOptions<T>) {
         const opts = Object.assign({
@@ -73,30 +70,22 @@ export class Material<T extends StructSchema = StructSchema> extends Asset {
     }
 
     dispose() {
-        for (const tex of this.textures) {
-            if (tex) {
-                tex.dispose();
-            }
-        }
+        // Material doesn't own instance-specific resources anymore
+        // Instances are responsible for their own cleanup
     }
 
     async initialize() {
         console.log(`ModelBuffer size: ${ModelBufferDesc.size}`);
-        const descriptorSetLayouts: DescriptorSetLayout[] = [game.renderContext.globalBindlessDescriptorSetLayout, SceneRenderer.sceneDescriptorSetLayout];
+        const descriptorSetLayouts: DescriptorSetLayout[] = [
+            // @ts-ignore - game is available at runtime
+            game.renderContext.globalBindlessDescriptorSetLayout,
+            SceneRenderer.sceneDescriptorSetLayout
+        ];
 
-        this.uniforms = this.uniformsSchema?.create() as StructInstance<Infer<T>>;
+        // Create default uniforms from schema (used as template for instances)
+        this.defaultUniforms = this.uniformsSchema?.create() as StructInstance<Infer<T>>;
 
-        if (this.uniforms) {
-            this.uniformsBuffer = new PerFrameResource({
-                resource: Buffer,
-                resourceOptions: {
-                    name: 'Material Uniforms',
-                    size: this.uniforms.buffer.byteLength,
-                    usage: BufferUsageFlags.eUniformBuffer | BufferUsageFlags.eTransferDst
-                }
-            });
-            this.uniformsBuffer.markAllDirty();
-
+        if (this.defaultUniforms) {
             this.uniformDescriptorSetLayout = new DescriptorSetLayout({
                 bindings: [
                     {
@@ -105,13 +94,6 @@ export class Material<T extends StructSchema = StructSchema> extends Asset {
                         stageFlags: ShaderStage.eFragment
                     }
                 ]
-            });
-
-            this.uniformDescriptorSet = new PerFrameResource({
-                resource: DescriptorSet,
-                resourceOptions: {
-                    layout: this.uniformDescriptorSetLayout
-                }
             });
 
             descriptorSetLayouts.push(this.uniformDescriptorSetLayout);
@@ -195,87 +177,30 @@ export class Material<T extends StructSchema = StructSchema> extends Asset {
             ]
         });
 
-        if (this.uniforms) {
-            for (const texUniform of this.textureUniforms) {
-                if (texUniform.defaultAsset.isNull()) {
-                    console.warn(`Texture uniform ${texUniform.name} has null default asset`);
-                    (this.uniforms[texUniform.name] as number) = -1;
-                    this.textures.push(undefined);
-                } else {
-                    console.log(`Loading default texture for uniform ${texUniform.name}: ${texUniform.defaultAsset.toString()}`);
-                    const textureAsset = await game.library.loadAsset(Texture, texUniform.defaultAsset);
-
-                    const bindlessTexture = texUniform.type === 'texture2D' ?
-                        game.renderContext.globalSamplers.addTexture(textureAsset) :
-                        game.renderContext.globalCubeSamplers.addTexture(textureAsset);
-
-                    (this.uniforms[texUniform.name] as number) = bindlessTexture.index;
-                    this.textures.push(bindlessTexture);
-                }
-            }
-
-            this.uniformDescriptorSet.forEach((set, i) => {
-                set.update([
-                    {
-                        type: DescriptorType.eUniformBuffer,
-                        binding: 0,
-                        data: [{
-                            buffer: this.uniformsBuffer!.get(i),
-                            offset: 0,
-                            range: this.uniforms!.buffer.byteLength
-                        }]
-                    }
-                ])
-            });
-        }
-
         console.log(`Material ${this.name} initialized`);
     }
 
-    markDirty() {
-        if (this.uniformsBuffer) {
-            this.uniformsBuffer.markAllDirty();
-        }
-    }
-
-    bind(commandBuffer: CommandBuffer, globalBindlessDescriptorSet: DescriptorSet, sceneDescriptorSet: DescriptorSet, modelBuffer: ModelBuffer) {
-        const descriptorSets = [globalBindlessDescriptorSet, sceneDescriptorSet];
-
-        if (this.uniformsBuffer) {
-            const currentFrameIndex = app.renderContext.swapChain.currentImageIndex;
-
-            if (this.uniformsBuffer.isDirty(currentFrameIndex)) {
-                this.uniformsBuffer.get(currentFrameIndex).upload(this.uniforms!.buffer);
-                this.uniformsBuffer.clearDirty(currentFrameIndex);
-            }
-
-            descriptorSets.push(this.uniformDescriptorSet.get(app.renderContext.swapChain.currentImageIndex));
-        }
-
-        commandBuffer.bindDynamicPipeline(this.pipeline);
-
-        commandBuffer.bindDescriptorSets({
-            descriptorSets,
-            firstSet: 0,
-            bindPoint: PipelineBindPoint.eGraphics
+    /**
+     * Create a new MaterialInstance from this material.
+     * The instance will have its own uniform buffer initialized with the material's default values.
+     */
+    async createInstance(name?: string): Promise<MaterialInstance> {
+        const instance = new MaterialInstance({
+            id: AssetID.Null,
+            name: name ?? `${this.name}.instance`,
+            material: this
         });
-
-        commandBuffer.pushConstants({
-            pipelineLayout: this.pipelineLayout,
-            stages: ShaderStage.eVertex,
-            offset: 0,
-            data: modelBuffer.buffer,
-            size: modelBuffer.buffer.byteLength
-        })
+        await instance.initialize();
+        return instance;
     }
 
     static [EDITOR_PROPERTIES_FOR('Material')](obj: Material): EditorProperties<Material> {
         const properties: EditorPropertyData<Material>[] = [];
 
-        if (obj.uniforms && obj.uniformsSchema) {
+        if (obj.defaultUniforms && obj.uniformsSchema) {
             properties.push({
-                name: 'Uniforms',
-                key: "uniforms",
+                name: 'Default Uniforms',
+                key: "defaultUniforms",
                 type: instanceOfSchema(obj.uniformsSchema)
             });
         }
@@ -294,32 +219,5 @@ export class Material<T extends StructSchema = StructSchema> extends Asset {
             textureUniforms: this.textureUniforms.map(u => ({...u})),
             fragmentShader: this.fragmentShader?.slice()
         });
-    }
-
-    async setTexture(name: string, textureId: AssetID) {
-        const index = this.textureUniforms.findIndex(tu => tu.name === name);
-        if (index === -1) {
-            throw new Error(`Material does not have a texture uniform named ${name}`);
-        }
-
-        const texture = await game.library.loadAsset(Texture, textureId);
-
-        const texUniform = this.textureUniforms[index]!;
-
-        const bindlessTexture = texUniform.type === 'texture2D' ?
-            game.renderContext.globalSamplers.addTexture(texture) :
-            game.renderContext.globalCubeSamplers.addTexture(texture);
-
-        this.textures[index]?.dispose();
-        this.textures[index] = bindlessTexture;
-
-        (this.uniforms as any)[texUniform.name] = bindlessTexture.index;
-
-        this.markDirty();
-    }
-
-    setUniform<K extends keyof Infer<T>>(name: K, value: Infer<T>[K]) {
-        (this.uniforms as any)[name] = value;
-        this.markDirty();
     }
 }

@@ -2,134 +2,323 @@
     "assets": [
         {
             "id": "00000000-0000-0000-0000-000000000001",
-            "type": "Texture",
+            "type": "de8a156b-9205-4391-be0f-940125d1f11e",
             "path": "hdri/autumn_field_puresky_2k.htex",
+            "name": "autumn_field_puresky_2k",
             "depends": [
                 "00000000-0000-0000-0000-000000000002"
             ]
         },
         {
             "id": "00000000-0000-0000-0000-000000000002",
-            "type": "Data",
+            "type": "fd1eae95-acf7-4cba-8b62-0c7133050ebe",
             "path": "hdri/autumn_field_puresky_2k.exr",
+            "name": "autumn_field_puresky_2k",
             "depends": []
         },
         {
             "id": "00000000-0000-0000-0000-000000000003",
-            "type": "Material",
+            "type": "f1199b6b-991a-4332-8bfe-11a01722c561",
             "path": "materials/test.hmat",
-            "depends": [
-                "00000000-0000-0000-0000-000000000004"
-            ]
+            "name": "test.hmat",
+            "depends": []
         },
         {
             "id": "00000000-0000-0000-0000-000000000004",
-            "type": "Texture",
+            "type": "de8a156b-9205-4391-be0f-940125d1f11e",
             "path": "N64 Texture Pack B/Textures/Bricks.htex",
+            "name": "Bricks",
             "depends": [
                 "00000000-0000-0000-0000-000000000005"
             ]
         },
         {
             "id": "00000000-0000-0000-0000-000000000005",
-            "type": "Data",
+            "type": "fd1eae95-acf7-4cba-8b62-0c7133050ebe",
             "path": "N64 Texture Pack B/Textures/Bricks.png",
+            "name": "Bricks",
             "depends": []
         },
         {
             "id": "746b9b9b-20f1-4115-9987-9bd7fb3f50d6",
-            "type": "Material",
+            "type": "f1199b6b-991a-4332-8bfe-11a01722c561",
             "path": "materials/Untitled.hmat",
+            "name": "Untitled",
             "depends": [
                 "00000000-0000-0000-0000-000000000004"
             ]
         },
         {
             "id": "0fe402b1-53ed-4e86-8b6a-c76d418c56f8",
-            "type": "Data",
+            "type": "fd1eae95-acf7-4cba-8b62-0c7133050ebe",
             "path": "Bricks097_2K-JPG/Bricks097_2K-JPG_Color.jpg",
+            "name": "Bricks097_2K-JPG_Color",
             "depends": []
         },
         {
             "id": "d642c123-2904-4767-912b-18078c42c190",
-            "type": "Texture",
+            "type": "de8a156b-9205-4391-be0f-940125d1f11e",
             "path": "Bricks097_2K-JPG/Bricks097_2K-JPG_Color.htex",
+            "name": "Bricks097_2K-JPG_Color",
             "depends": [
                 "0fe402b1-53ed-4e86-8b6a-c76d418c56f8"
             ]
         },
         {
             "id": "f2bc1b33-3db4-43a5-a4e2-da46ef0836ef",
-            "type": "Data",
+            "type": "fd1eae95-acf7-4cba-8b62-0c7133050ebe",
             "path": "Bricks097_2K-JPG/Bricks097_2K-JPG_NormalGL.jpg",
+            "name": "Bricks097_2K-JPG_NormalGL",
             "depends": []
         },
         {
             "id": "3b050965-5aba-4aa8-ba2a-3005f274c91a",
-            "type": "Texture",
+            "type": "de8a156b-9205-4391-be0f-940125d1f11e",
             "path": "Bricks097_2K-JPG/Bricks097_2K-JPG_NormalGL.htex",
+            "name": "Bricks097_2K-JPG_NormalGL",
             "depends": [
                 "f2bc1b33-3db4-43a5-a4e2-da46ef0836ef"
             ]
         },
         {
             "id": "4f5d2ed7-4da9-4447-89be-559a6da43c72",
-            "type": "Data",
+            "type": "fd1eae95-acf7-4cba-8b62-0c7133050ebe",
             "path": "Bricks097_2K-JPG/Bricks097_2K-JPG_Roughness.jpg",
+            "name": "Bricks097_2K-JPG_Roughness",
             "depends": []
         },
         {
             "id": "be0c5fa2-fde0-4b0c-9662-f2a197837893",
-            "type": "Texture",
+            "type": "de8a156b-9205-4391-be0f-940125d1f11e",
             "path": "Bricks097_2K-JPG/Bricks097_2K-JPG_Roughness.htex",
+            "name": "Bricks097_2K-JPG_Roughness",
             "depends": [
                 "4f5d2ed7-4da9-4447-89be-559a6da43c72"
             ]
         },
         {
             "id": "bfab12e0-0ddc-4f22-8781-b673dc39ca54",
-            "type": "Data",
+            "type": "fd1eae95-acf7-4cba-8b62-0c7133050ebe",
             "path": "Bricks097_2K-JPG/Bricks097_2K-JPG_AmbientOcclusion.jpg",
+            "name": "Bricks097_2K-JPG_AmbientOcclusion",
             "depends": []
         },
         {
             "id": "9d34c5d0-cc59-4c16-b191-08f026abe259",
-            "type": "Texture",
+            "type": "de8a156b-9205-4391-be0f-940125d1f11e",
             "path": "Bricks097_2K-JPG/Bricks097_2K-JPG_AmbientOcclusion.htex",
+            "name": "Bricks097_2K-JPG_AmbientOcclusion",
             "depends": [
                 "bfab12e0-0ddc-4f22-8781-b673dc39ca54"
             ]
         },
         {
             "id": "04c25a2a-e4d4-420a-8879-9af64132a273",
-            "type": "Data",
+            "type": "fd1eae95-acf7-4cba-8b62-0c7133050ebe",
             "path": "Bricks097_2K-JPG/Bricks097_2K-JPG_NormalDX.jpg",
+            "name": "Bricks097_2K-JPG_NormalDX",
             "depends": []
         },
         {
             "id": "1564a4ad-9551-4530-ab1a-314f68677934",
-            "type": "Texture",
+            "type": "de8a156b-9205-4391-be0f-940125d1f11e",
             "path": "Bricks097_2K-JPG/Bricks097_2K-JPG_NormalDX.htex",
+            "name": "Bricks097_2K-JPG_NormalDX",
             "depends": [
                 "04c25a2a-e4d4-420a-8879-9af64132a273"
             ]
         },
         {
             "id": "bfd72547-8220-4b8d-a776-c12b02f46c91",
-            "type": "Material",
+            "type": "f1199b6b-991a-4332-8bfe-11a01722c561",
             "path": "materials/grid.hmat",
+            "name": "grid",
             "depends": []
         },
         {
             "id": "f628d467-212b-41e1-b084-8a9d88a8f0da",
-            "type": "MaterialLibrary",
+            "type": "9ce8bb3e-4136-4678-8a27-d3c4b1e0d7b3",
             "path": "materials/Grid.hmlib",
+            "name": "Grid",
             "depends": []
         },
         {
             "id": "3b8cf6d6-b17e-4ad1-b2c3-7ab5c5048fe0",
-            "type": "Material",
+            "type": "f1199b6b-991a-4332-8bfe-11a01722c561",
             "path": "materials/GridLibraryTest.hmat",
+            "name": "GridLibraryTest",
+            "depends": []
+        },
+        {
+            "id": "d05d2151-8432-436b-a125-1ad96b5c9810",
+            "type": "1df1cdc4-99ef-48ed-8b1a-68e1cc21f57d",
+            "path": "",
+            "name": "AssetID",
+            "depends": []
+        },
+        {
+            "id": "11cad80f-2efc-475e-8048-50143f2da3b8",
+            "type": "1df1cdc4-99ef-48ed-8b1a-68e1cc21f57d",
+            "path": "",
+            "name": "Asset",
+            "depends": []
+        },
+        {
+            "id": "6d05d9dd-384d-4d8a-9ff6-7800651651a9",
+            "type": "1df1cdc4-99ef-48ed-8b1a-68e1cc21f57d",
+            "path": "",
+            "name": "Actor",
+            "depends": []
+        },
+        {
+            "id": "fcfa9765-51e2-4b06-ae22-73e12d88ef41",
+            "type": "1df1cdc4-99ef-48ed-8b1a-68e1cc21f57d",
+            "path": "",
+            "name": "Spatial",
+            "depends": []
+        },
+        {
+            "id": "18126fd9-4a97-4ef8-b2b1-a9f9537851cd",
+            "type": "1df1cdc4-99ef-48ed-8b1a-68e1cc21f57d",
+            "path": "",
+            "name": "DirectionalLight",
+            "depends": []
+        },
+        {
+            "id": "5ccb3d58-24b7-4a45-9cf6-12e74ef293c7",
+            "type": "1df1cdc4-99ef-48ed-8b1a-68e1cc21f57d",
+            "path": "",
+            "name": "PointLight",
+            "depends": []
+        },
+        {
+            "id": "a5435e31-b864-4e27-92be-988196cce684",
+            "type": "1df1cdc4-99ef-48ed-8b1a-68e1cc21f57d",
+            "path": "",
+            "name": "Camera",
+            "depends": []
+        },
+        {
+            "id": "aac99579-d6f1-47b0-a5c3-f3ba4d200685",
+            "type": "1df1cdc4-99ef-48ed-8b1a-68e1cc21f57d",
+            "path": "",
+            "name": "StaticMesh",
+            "depends": []
+        },
+        {
+            "id": "6279b371-473a-4a99-92fb-bd03a273462d",
+            "type": "1df1cdc4-99ef-48ed-8b1a-68e1cc21f57d",
+            "path": "",
+            "name": "Environment",
+            "depends": []
+        },
+        {
+            "id": "448753fe-781d-48f5-97f1-faa8eb4e2c1e",
+            "type": "1df1cdc4-99ef-48ed-8b1a-68e1cc21f57d",
+            "path": "classes/CustomActor.hclass",
+            "name": "CustomActor",
+            "depends": [
+                "6d05d9dd-384d-4d8a-9ff6-7800651651a9"
+            ]
+        },
+        {
+            "id": "70b8e178-bc0d-47fa-811c-9bbf2b84e0be",
+            "type": "1df1cdc4-99ef-48ed-8b1a-68e1cc21f57d",
+            "path": "classes/CustomArray.hclass",
+            "name": "CustomArray",
+            "depends": [
+                "61608b73-3163-49d4-89d0-a0a2342845bf"
+            ]
+        },
+        {
+            "id": "830abdec-5dc9-48a2-bd44-43de6ed7b125",
+            "type": "1df1cdc4-99ef-48ed-8b1a-68e1cc21f57d",
+            "path": "",
+            "name": "Object",
+            "depends": []
+        },
+        {
+            "id": "61608b73-3163-49d4-89d0-a0a2342845bf",
+            "type": "1df1cdc4-99ef-48ed-8b1a-68e1cc21f57d",
+            "path": "",
+            "name": "Array",
+            "depends": []
+        },
+        {
+            "id": "d05d2151-8432-436b-a125-1ad96b5c9810",
+            "type": "1df1cdc4-99ef-48ed-8b1a-68e1cc21f57d",
+            "path": "",
+            "name": "AssetID",
+            "depends": []
+        },
+        {
+            "id": "11cad80f-2efc-475e-8048-50143f2da3b8",
+            "type": "1df1cdc4-99ef-48ed-8b1a-68e1cc21f57d",
+            "path": "",
+            "name": "Asset",
+            "depends": []
+        },
+        {
+            "id": "6d05d9dd-384d-4d8a-9ff6-7800651651a9",
+            "type": "1df1cdc4-99ef-48ed-8b1a-68e1cc21f57d",
+            "path": "",
+            "name": "Actor",
+            "depends": []
+        },
+        {
+            "id": "fcfa9765-51e2-4b06-ae22-73e12d88ef41",
+            "type": "1df1cdc4-99ef-48ed-8b1a-68e1cc21f57d",
+            "path": "",
+            "name": "Spatial",
+            "depends": []
+        },
+        {
+            "id": "18126fd9-4a97-4ef8-b2b1-a9f9537851cd",
+            "type": "1df1cdc4-99ef-48ed-8b1a-68e1cc21f57d",
+            "path": "",
+            "name": "DirectionalLight",
+            "depends": []
+        },
+        {
+            "id": "5ccb3d58-24b7-4a45-9cf6-12e74ef293c7",
+            "type": "1df1cdc4-99ef-48ed-8b1a-68e1cc21f57d",
+            "path": "",
+            "name": "PointLight",
+            "depends": []
+        },
+        {
+            "id": "a5435e31-b864-4e27-92be-988196cce684",
+            "type": "1df1cdc4-99ef-48ed-8b1a-68e1cc21f57d",
+            "path": "",
+            "name": "Camera",
+            "depends": []
+        },
+        {
+            "id": "aac99579-d6f1-47b0-a5c3-f3ba4d200685",
+            "type": "1df1cdc4-99ef-48ed-8b1a-68e1cc21f57d",
+            "path": "",
+            "name": "StaticMesh",
+            "depends": []
+        },
+        {
+            "id": "6279b371-473a-4a99-92fb-bd03a273462d",
+            "type": "1df1cdc4-99ef-48ed-8b1a-68e1cc21f57d",
+            "path": "",
+            "name": "Environment",
+            "depends": []
+        },
+        {
+            "id": "830abdec-5dc9-48a2-bd44-43de6ed7b125",
+            "type": "1df1cdc4-99ef-48ed-8b1a-68e1cc21f57d",
+            "path": "",
+            "name": "Object",
+            "depends": []
+        },
+        {
+            "id": "61608b73-3163-49d4-89d0-a0a2342845bf",
+            "type": "1df1cdc4-99ef-48ed-8b1a-68e1cc21f57d",
+            "path": "",
+            "name": "Array",
             "depends": []
         }
     ]

@@ -23,6 +23,7 @@ namespace HS::Script::Api::UI
     bool UIHorizontalContainer::InitPrivateData(JSContext* cx, JSObject* obj)
     {
         auto* data = new Data{};
+        data->Id.clear();
         FromObject(obj)->SetData(data);
         return UIContainer::InitPrivateData(cx, obj);
     }
@@ -49,10 +50,20 @@ namespace HS::Script::Api::UI
         JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
         JS::RootedObject thisObj(cx, AsObject(Create(cx, JS_NewObjectForConstructor(cx, &UIHorizontalContainer::Clasp, args))));
 
-        // If the caller passed an options object, accept an optional `children` array property
+        // If the caller passed an options object, accept optional properties
         if (argc > 0 && args.get(0).isObject())
         {
             JS::RootedObject opts(cx, &args.get(0).toObject());
+
+            // optional `id` string
+            auto* data = FromObject(thisObj)->GetData();
+            if (!JSHelper2::ReadPropOptionalString(cx, opts, "id", data->Id))
+            {
+                JS_ReportErrorUTF8(cx, "UIHorizontalContainer: 'id' must be a string if provided");
+                return false;
+            }
+
+            // optional `children` array
             JS::Heap<JSObject*> childrenHeap{nullptr};
             if (!JSHelper2::ReadPropOptionalArray(cx, opts, "children", childrenHeap))
             {
@@ -71,6 +82,18 @@ namespace HS::Script::Api::UI
         return true;
     }
 
+    bool UIHorizontalContainer::JSGetId(JSContext* cx, u32 argc, JS::Value* vp)
+    {
+        JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
+        JS::RootedObject thisObj(cx, args.thisv().toObjectOrNull());
+
+        auto* data = FromObject(thisObj)->GetData();
+        JS::RootedString str(cx, JS_NewStringCopyZ(cx, data->Id.c_str()));
+        if (!str) return false;
+        args.rval().setString(str);
+        return true;
+    }
+
     bool UIHorizontalContainer::JSFuncRender(JSContext* cx, u32 argc, JS::Value* vp)
     {
         JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
@@ -81,7 +104,7 @@ namespace HS::Script::Api::UI
             return false;
         }
 
-
+        auto* data = FromObject(thisObj)->GetData();
         auto* cdata = UIContainer::FromObject(thisObj)->GetData();
         JS::RootedObject childrenObj(cx, cdata->Children);
 
@@ -93,6 +116,11 @@ namespace HS::Script::Api::UI
         }
 
         ImGui::AlignTextToFramePadding();
+
+        if (!data->Id.empty())
+        {
+            ImGui::PushID(data->Id.c_str());
+        }
 
         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 0));
 
@@ -108,6 +136,7 @@ namespace HS::Script::Api::UI
             if (!JSHelper2::CallMethod(cx, childObj, "render", argv, &rval))
             {
                 ImGui::PopStyleVar();
+                if (!data->Id.empty()) ImGui::PopID();
                 return false;
             }
 
@@ -119,7 +148,11 @@ namespace HS::Script::Api::UI
         }
 
         ImGui::PopStyleVar();
-        // ImGui::Dummy({0, 0});
+
+        if (!data->Id.empty())
+        {
+            ImGui::PopID();
+        }
 
         args.rval().setUndefined();
         return true;

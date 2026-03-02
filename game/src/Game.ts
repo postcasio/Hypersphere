@@ -1,10 +1,14 @@
 import {RenderContext} from "./RenderContext";
 import {SceneRenderer} from "./render/SceneRenderer";
 import type {Layer} from "./Layer";
-import {applyBuiltinEditorProperties} from "./editor/editor-properties/builtins";
-import type {Library} from "./library/Library";
-import './assets/loaders/init';
+import {Library} from "./library/Library";
+// explicitly import stuff that registers types
+import "./assets";
+import "./actors";
+import "./hypergraph/types";
+
 import type {Editor} from "./editor/Editor";
+import {registerNativeClasses} from "./hypergraph/nativeClasses";
 
 export class Game {
     renderContext: RenderContext = new RenderContext();
@@ -16,7 +20,9 @@ export class Game {
     async initialize() {
         app.window.title = "Test Game";
 
-        applyBuiltinEditorProperties();
+        registerNativeClasses();
+
+        Library.importNativeAssets();
 
         await this.renderContext.initialize();
 

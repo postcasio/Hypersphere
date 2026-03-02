@@ -1,6 +1,7 @@
 import {Asset, AssetID, Texture, TextureType} from "../../assets";
 import type {ConstructorType} from "../../types";
 import {game} from "../../main";
+import type {AssetRecord} from "../../library/Library";
 
 export interface ThumbnailManagerOptions {
     cachePath: string;
@@ -61,7 +62,11 @@ export class ThumbnailManager {
 
         const asset = await game.library.loadAsset(record);
 
+        console.log('Loaded asset for thumbnail generation', asset);
+
         const texture = await generator.generate(asset.asset!, this.targetSize);
+
+        console.log('Generated thumbnail texture', texture);
 
         fs.writeImage(path, texture.image);
 
@@ -82,7 +87,7 @@ export class ThumbnailManager {
             return true;
         }
 
-        for (const depId of record.depends ?? []) {
+        for (const depId of record.depends) {
             if (this.thumbnailIsOutOfDate(depId, thumbnailMTime)) {
                 return true;
             }

@@ -1,5 +1,6 @@
 import {Subeditor} from "../Subeditor";
 import {Material} from "../../../assets/Material";
+import {MaterialInstance} from "../../../assets/MaterialInstance";
 import {AssetID} from "../../../assets/AssetID";
 import {World} from "../../../world/World";
 import {ViewportTool} from "../tools/ViewportTool";
@@ -26,6 +27,7 @@ import {game} from "../../../main";
 import type {MaterialAttribute} from "./node-graph/MaterialAttribute";
 import type {AssetRecord} from "../../../library/Library";
 import {debounced, path as pathUtils} from "../../../utils";
+import {Editor} from "../../Editor";
 
 export interface MaterialEditorOptions {
     asset: Material;
@@ -38,6 +40,14 @@ export enum PreviewMeshType {
     Plane = 'Plane'
 }
 
+@Editor.assetEditorRegistry.register({
+    id: new AssetID('4e2b6eab-0d75-4f07-b66e-f95c563b77aa'),
+    name: 'Material Editor',
+    description: 'Editor for creating and editing materials using a node-based interface.',
+    assetClass: Material,
+    create: materialEditorCreator,
+    load: materialEditorLoader
+})
 export class MaterialEditor extends Subeditor<Material> {
     world: World = new World();
     viewportTools: ViewportTool<MaterialEditor>[] = [];
@@ -49,6 +59,7 @@ export class MaterialEditor extends Subeditor<Material> {
 
     previewActor?: StaticMeshActor;
     previewMeshType: PreviewMeshType = PreviewMeshType.Sphere;
+    previewInstance?: MaterialInstance;
 
     parameters: Map<MaterialAttribute, ShaderParameter> = new Map();
 
@@ -56,6 +67,7 @@ export class MaterialEditor extends Subeditor<Material> {
         super({...options, title: `Material Editor - ${options.asset.name}`});
 
         this.graph = new MaterialGraph({
+            container: this,
             id: 'graph_' + this.asset.id.toString(),
             onAttributeChange: (attr) => {
                 this.handleAttributeChange(attr);
@@ -202,14 +214,14 @@ export class MaterialEditor extends Subeditor<Material> {
         this.inspectorTool.setCustom(this.createInspectorTree(), "Material Properties");
     }
 
-    private buildPreviewStaticMesh(type: PreviewMeshType, material: Material): StaticMesh {
+    private buildPreviewStaticMesh(type: PreviewMeshType, materialInstance: MaterialInstance): StaticMesh {
         switch (type) {
             case PreviewMeshType.Sphere: {
                 const sphere = new SphereGeometry({
                     radius: 1.5,
                     widthSegments: 64,
                     heightSegments: 32,
-                    material
+                    materialInstance
                 });
 
                 return StaticMesh.fromGeometry({
@@ -223,7 +235,7 @@ export class MaterialEditor extends Subeditor<Material> {
                     width: 3,
                     height: 3,
                     depth: 3,
-                    material
+                    materialInstance
                 });
 
                 return StaticMesh.fromGeometry({
@@ -239,7 +251,7 @@ export class MaterialEditor extends Subeditor<Material> {
                     radialSegments: 48,
                     tubularSegments: 24,
                     arcLength: Math.PI * 2,
-                    material
+                    materialInstance
                 });
 
                 return StaticMesh.fromGeometry({
@@ -254,7 +266,7 @@ export class MaterialEditor extends Subeditor<Material> {
                     depth: 5,
                     segmentsX: 1,
                     segmentsZ: 1,
-                    material
+                    materialInstance
                 });
 
                 return StaticMesh.fromGeometry({
@@ -266,16 +278,21 @@ export class MaterialEditor extends Subeditor<Material> {
         }
     }
 
-    setPreviewMesh(type: PreviewMeshType) {
+    async setPreviewMesh(type: PreviewMeshType) {
         this.previewMeshType = type;
 
         if (!this.previewActor) {
             return;
         }
 
+        // Create instance from current material if not exists
+        if (!this.previewInstance) {
+            this.previewInstance = await this.asset.createInstance();
+        }
+
         const smc = this.previewActor.getComponent(StaticMeshComponent)!;
-        smc.staticMesh = this.buildPreviewStaticMesh(type, this.asset);
-        smc.staticMesh.setMaterial(0, this.asset);
+        smc.staticMesh = this.buildPreviewStaticMesh(type, this.previewInstance);
+        smc.staticMesh.setMaterialInstance(0, this.previewInstance);
     }
 
     onRender() {
@@ -300,11 +317,14 @@ export class MaterialEditor extends Subeditor<Material> {
                 textureUniforms: compiler.getTextureUniforms()
             });
 
-            console.log(compiler.getSource());
+            console.log(compiler);
 
             await material.initialize();
 
-            this.previewActor?.getComponent(StaticMeshComponent)!.staticMesh!.setMaterial(0, material);
+            // Create new instance from the new material
+            this.previewInstance = await material.createInstance();
+
+            this.previewActor?.getComponent(StaticMeshComponent)!.staticMesh!.setMaterialInstance(0, this.previewInstance);
             this.asset = material;
 
             this.parameters = compiler.parameters;
@@ -314,18 +334,23 @@ export class MaterialEditor extends Subeditor<Material> {
             console.error(`Error compiling shader: ${e?.toString()}`);
             const material = new Material({id: this.asset.id, name: this.asset.name});
             await material.initialize();
-            this.previewActor?.getComponent(StaticMeshComponent)!.staticMesh!.setMaterial(0, material);
+            this.previewInstance = await material.createInstance();
+            this.previewActor?.getComponent(StaticMeshComponent)!.staticMesh!.setMaterialInstance(0, this.previewInstance);
         }
     }
 
     async updateUniforms() {
+        if (!this.previewInstance) {
+            return;
+        }
+
         const promises = [];
         for (const [attribute, parameter] of this.parameters.entries()) {
             const value = attribute.value.data;
             if (parameter.isTexture) {
-                promises.push(this.asset.setTexture(parameter.mangled, value));
+                promises.push(this.previewInstance.setTexture(parameter.mangled, value));
             } else {
-                this.asset.setUniform(parameter.mangled, value);
+                this.previewInstance.setUniform(parameter.mangled, value);
             }
         }
 
@@ -342,6 +367,18 @@ export class MaterialEditor extends Subeditor<Material> {
             const dataStr = JSON.stringify(data, null, 2);
 
             await fs.writeText(game.library.getAssetPath(this.asset.id), dataStr);
+
+            const textureDepends = this.previewInstance?.textures
+                .map(tex => tex?.texture.id)
+                .filter(id => id && !id.isNull()) as AssetID[] ?? [];
+
+            game.library.persistAsset({
+                id: this.asset.id,
+                path: game.library.getAssetRecordById(this.asset.id)!.path,
+                type: Material,
+                name: this.asset.name,
+                depends: textureDepends
+            });
         } else {
             return this.saveAssetAs();
         }
@@ -374,7 +411,7 @@ export class MaterialEditor extends Subeditor<Material> {
         copy.name = pathUtils.basename(path);
 
         if (fs.fileExists(path)) {
-            const existingRecord = game.library.getAssetRecord(libraryPath);
+            const existingRecord = game.library.getAssetRecordByPath(libraryPath);
 
             if (existingRecord) {
                 copy.id = existingRecord.id;
@@ -387,14 +424,19 @@ export class MaterialEditor extends Subeditor<Material> {
 
         await fs.writeText(path, dataStr);
 
+        const textureDepends = this.previewInstance?.textures
+            .map(tex => tex?.texture.id)
+            .filter(id => id && !id.isNull()) as AssetID[] ?? [];
+
         const record: AssetRecord = {
             id: copy.id,
             path: libraryPath,
             type: Material,
-            depends: this.asset.textures.map(tex => tex?.texture.id).filter(id => id && !id.isNull()) as AssetID[]
+            name: copy.name,
+            depends: textureDepends
         };
 
-        game.library.registerAsset(record);
+        game.library.persistAsset(record);
 
         this.asset = copy;
 
@@ -441,8 +483,10 @@ export class MaterialEditor extends Subeditor<Material> {
 }
 
 export async function materialEditorLoader(id: AssetID): Promise<MaterialEditor> {
+    const mat = (await game.library.loadAsset(Material, id)).asset!;
+    await mat.initialize();
     const editor = new MaterialEditor({
-        asset: (await game.library.loadAsset(Material, id)).asset!
+        asset: mat
     });
 
     await editor.initialize();

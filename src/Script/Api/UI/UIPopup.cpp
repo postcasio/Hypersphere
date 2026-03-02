@@ -90,6 +90,44 @@ namespace HS::Script::Api::UI
             {
                 data->Id = idObj;
             }
+
+            // Optional: modal
+            {
+                JS::RootedObject opts(cx, &v.toObject());
+                if (!JSHelper2::ReadPropOptionalBool(cx, opts, "modal", data->Modal))
+                {
+                    JS_ReportErrorUTF8(cx, "UIPopup: modal must be a boolean");
+                    return false;
+                }
+            }
+
+            // Optional: title
+            {
+                JS::RootedObject opts(cx, &v.toObject());
+                if (!JSHelper2::ReadPropOptionalString(cx, opts, "title", data->Title))
+                {
+                    JS_ReportErrorUTF8(cx, "UIPopup: title must be a string");
+                    return false;
+                }
+            }
+
+            // Optional: children array
+            if (v.isObject())
+            {
+                JS::RootedObject opts(cx, &v.toObject());
+                JS::Heap<JSObject*> childrenHeap{nullptr};
+                if (!JSHelper2::ReadPropOptionalArray(cx, opts, "children", childrenHeap))
+                {
+                    JS_ReportErrorUTF8(cx, "UIPopup: 'children' must be an Array if provided");
+                    return false;
+                }
+
+                if (childrenHeap)
+                {
+                    auto* cdata = reinterpret_cast<UIContainer::Data*>(UIContainer::FromObject(thisObj)->GetData());
+                    cdata->Children = JS::Heap<JSObject*>{childrenHeap};
+                }
+            }
         }
 
         args.rval().setObject(*thisObj);
@@ -149,11 +187,66 @@ namespace HS::Script::Api::UI
             return false;
         }
 
+        // Defer the actual ImGui::OpenPopup() call until the next render().
+        // This matches ImGui's expected "open then begin" flow within the same frame.
         if (data->IsOpen)
         {
-            auto* idata = UIID::FromObject(data->Id)->GetData();
+            data->OpenNextRender = true;
+        }
 
-            ImGui::OpenPopup(idata->GetID());
+        args.rval().setUndefined();
+        return true;
+    }
+
+    bool UIPopup::JSGetModal(JSContext* cx, u32 argc, JS::Value* vp)
+    {
+        JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
+        JS::RootedObject thisObj(cx, args.thisv().toObjectOrNull());
+        auto* data = FromObject(thisObj)->GetData();
+        args.rval().setBoolean(data->Modal);
+        return true;
+    }
+
+    bool UIPopup::JSSetModal(JSContext* cx, u32 argc, JS::Value* vp)
+    {
+        JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
+        JS::RootedObject thisObj(cx, args.thisv().toObjectOrNull());
+        auto* data = FromObject(thisObj)->GetData();
+
+        if (!JSHelper2::ReadArgBool(cx, args, 0, data->Modal))
+        {
+            JS_ReportErrorUTF8(cx, "modal must be a boolean");
+            return false;
+        }
+
+        args.rval().setUndefined();
+        return true;
+    }
+
+    bool UIPopup::JSGetTitle(JSContext* cx, u32 argc, JS::Value* vp)
+    {
+        JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
+        JS::RootedObject thisObj(cx, args.thisv().toObjectOrNull());
+        auto* data = FromObject(thisObj)->GetData();
+        JS::RootedString s(cx, JSHelper2::CreateString(cx, data->Title));
+        if (!s)
+        {
+            return false;
+        }
+        args.rval().setString(s);
+        return true;
+    }
+
+    bool UIPopup::JSSetTitle(JSContext* cx, u32 argc, JS::Value* vp)
+    {
+        JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
+        JS::RootedObject thisObj(cx, args.thisv().toObjectOrNull());
+        auto* data = FromObject(thisObj)->GetData();
+
+        if (!JSHelper2::ReadArgString(cx, args, 0, data->Title))
+        {
+            JS_ReportErrorUTF8(cx, "title must be a string");
+            return false;
         }
 
         args.rval().setUndefined();
@@ -178,23 +271,43 @@ namespace HS::Script::Api::UI
             return false;
         }
 
-        std::string idLabel = UIID::FromObject(data->Id)->GetData()->GetLabelWithID("");
+        std::string idLabel = UIID::FromObject(data->Id)->GetData()->GetLabelWithID(data->Title);
 
-        if (!ImGui::BeginPopup(idLabel.c_str()))
+        // If we were asked to open, do it now (right before BeginPopup/BeginPopupModal).
+        if (data->OpenNextRender)
+        {
+            data->OpenNextRender = false;
+            ImGui::OpenPopup(idLabel.c_str());
+        }
+
+        bool began = false;
+        if (data->Modal)
+        {
+            began = ImGui::BeginPopupModal(idLabel.c_str());
+        }
+        else
+        {
+            began = ImGui::BeginPopup(idLabel.c_str(), ImGuiWindowFlags_AlwaysAutoResize);
+        }
+
+        if (!began)
         {
             args.rval().setUndefined();
             return true;
         }
+
+        ImGui::PushID(idLabel.c_str());
 
         // Render children via super.render()
         JS::RootedValueArray<0> argv(cx);
         JS::RootedValue rval(cx);
         if (!JSHelper2::CallSuperMethod(cx, thisObj, UIContainer::Proto, "render", argv, &rval))
         {
+            ImGui::PopID();
             ImGui::EndPopup();
             return false;
         }
-
+        ImGui::PopID();
         ImGui::EndPopup();
 
         args.rval().setUndefined();
@@ -218,7 +331,7 @@ namespace HS::Script::Api::UI
             return false;
         }
 
-        std::string idLabel = UIID::FromObject(data->Id)->GetData()->GetLabelWithID("");
+        std::string idLabel = UIID::FromObject(data->Id)->GetData()->GetLabelWithID(data->Title);
         ImGui::OpenPopup(idLabel.c_str());
 
         args.rval().setUndefined();

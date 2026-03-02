@@ -1,6 +1,7 @@
 import {Asset} from "./Asset";
-import type {AssetID} from "./AssetID";
+import {AssetID} from "./AssetID";
 import {Library} from "../library/Library";
+import {DataLoader} from "./loaders/Data";
 
 
 interface DataOptions {
@@ -8,7 +9,13 @@ interface DataOptions {
     name: string;
     data: ArrayBuffer;
 }
-@Library.asset
+@Library.assetClassRegistry.register({
+    id: new AssetID('fd1eae95-acf7-4cba-8b62-0c7133050ebe'),
+    name: 'Data',
+    description: 'Generic binary data asset',
+    loader: new DataLoader(),
+    icon: UIIcon.Storage
+})
 export class Data extends Asset {
     data: ArrayBuffer;
 
@@ -19,4 +26,12 @@ export class Data extends Asset {
     }
 
     dispose() {}
+
+    clone(): Asset {
+        return new Data({
+            id: AssetID.Null,
+            name: this.name,
+            data: this.data.slice(0),
+        });
+    }
 }

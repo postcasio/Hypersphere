@@ -5,6 +5,8 @@ import {IrradianceRenderer} from "../render/IrradianceRenderer";
 import {PrefilteredEnvironmentRenderer} from "../render/PrefilteredEnvironmentRenderer";
 import type {BindlessTexture} from "../render/BindlessTextureSet";
 import {game} from "../main";
+import {buildPropertyListFromObject, EDITOR_PROPERTIES_FOR, type EditorProperties} from "../editor/editor-properties";
+import {UITextureField} from "../editor/ui/UITextureField";
 
 export class EnvironmentComponent extends Component {
     environmentMap?: BindlessTexture;
@@ -78,5 +80,102 @@ export class EnvironmentComponent extends Component {
 
         commandBuffer.end();
         app.renderContext.submitImmediateCommands(commandBuffer);
+    }
+
+    static [EDITOR_PROPERTIES_FOR('EnvironmentComponent')](obj: EnvironmentComponent): EditorProperties<EnvironmentComponent> {
+        return {
+            name: 'Environment',
+            createUI(obj: EnvironmentComponent, heading: string, onChange) {
+                const list = buildPropertyListFromObject({
+                    object: obj,
+                    id: 'EnvironmentComponent',
+                    heading: heading,
+                    skipCreateUI: true
+                });
+
+                // Equirectangular input - choosing a 2D texture will trigger cubemap generation
+                const eqItem = new UIPropertyItem({
+                    id: new UIID('EnvironmentComponent.Equirectangular'),
+                    label: 'Equirectangular Texture'
+                });
+
+                eqItem.children.push(new UITextureField({
+                    id: 'EnvironmentComponent.Equirectangular.Field',
+                    value: () => AssetID.Null,
+                    textureType: TextureType.Texture2D,
+                    width: 220,
+                    onChange: async (assetId: AssetID) => {
+                        if (!assetId || assetId.equals(AssetID.Null)) return;
+
+                        const texRef = await game.library.loadAsset(Texture, assetId);
+                        if (!texRef.asset) return;
+
+                        console.log(`Generating cubemaps from equirectangular texture ${texRef.asset.name} (${texRef.asset.id})`);
+                        // Generate cubemaps from the chosen equirectangular texture
+                        try {
+                            await obj.setFromEquirectangularTexture(texRef.asset);
+                        } catch (e) {
+                            console.error('Failed to generate cubemaps from equirectangular texture:', e);
+                        }
+
+                        console.log(`Generated environment map: ${obj.environmentMap?.texture.asset?.name} (${obj.environmentMap?.texture.asset?.id})`);
+
+                        onChange?.(obj);
+                    }
+                }));
+
+                list.children.push(eqItem);
+
+                // Display fields for the generated cubemaps (read-only asset id if available)
+                const envItem = new UIPropertyItem({
+                    id: new UIID('EnvironmentComponent.EnvironmentMap'),
+                    label: 'Environment Map'
+                });
+
+                envItem.children.push(new UITextureField({
+                    id: 'EnvironmentComponent.EnvironmentMap.Field',
+                    value: () => obj.environmentMap?.texture.id ?? AssetID.Null,
+                    textureType: TextureType.TextureCube,
+                    width: 220,
+                    onChange: (_id: AssetID) => {
+                        // Bindless textures aren't backed by library assets; ignore manual changes here.
+                    }
+                }));
+
+                list.children.push(envItem);
+
+                const irrItem = new UIPropertyItem({
+                    id: new UIID('EnvironmentComponent.IrradianceMap'),
+                    label: 'Irradiance Map'
+                });
+
+                irrItem.children.push(new UITextureField({
+                    id: 'EnvironmentComponent.IrradianceMap.Field',
+                    value: () => obj.irradianceMap?.texture.id ?? AssetID.Null,
+                    textureType: TextureType.TextureCube,
+                    width: 220,
+                    onChange: (_id: AssetID) => {}
+                }));
+
+                list.children.push(irrItem);
+
+                const pfItem = new UIPropertyItem({
+                    id: new UIID('EnvironmentComponent.PrefilteredMap'),
+                    label: 'Prefiltered Environment Map'
+                });
+
+                pfItem.children.push(new UITextureField({
+                    id: 'EnvironmentComponent.PrefilteredMap.Field',
+                    value: () => obj.prefilteredEnvironmentMap?.texture.id ?? AssetID.Null,
+                    textureType: TextureType.TextureCube,
+                    width: 220,
+                    onChange: (_id: AssetID) => {}
+                }));
+
+                list.children.push(pfItem);
+
+                return list;
+            }
+        };
     }
 }

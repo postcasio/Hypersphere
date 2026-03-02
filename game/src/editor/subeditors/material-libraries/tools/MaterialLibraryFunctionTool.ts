@@ -38,6 +38,7 @@ export class MaterialLibraryFunctionTool extends SubeditorTool<MaterialLibraryEd
 
         // Create graph for this function.
         this.graph = new MaterialGraph({
+            container: this,
             id: 'graph_' + this.subeditor.asset.id.toString(),
             onAttributeChange: (attr) => this.subeditor.handleAttributeChange(attr),
             onLinkCreated: () => this.subeditor.handleGraphChange(),

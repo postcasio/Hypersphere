@@ -41,6 +41,10 @@ export class MaterialMat3Type extends MaterialValueType<Mat3> {
     deserializeValue(data: unknown): Value<MaterialMat3Type> {
         return new Value({ type: this as MaterialMat3Type, data: new Mat3(data as number[]) });
     }
+
+    clone() {
+        return new MaterialMat3Type();
+    }
 }
 
 export function mat3() {

@@ -46,6 +46,10 @@ export class MaterialUIntType extends MaterialValueType<number, ConstructorType<
     deserializeValue(data: unknown): Value<MaterialUIntType> {
         return new Value({type: this as MaterialUIntType, data: data as number});
     }
+
+    clone() {
+        return new MaterialUIntType();
+    }
 }
 
 export function uint() {

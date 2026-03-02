@@ -1,8 +1,8 @@
 import {Asset} from "./Asset";
 import type {Geometry} from "../geometry/Geometry";
-import type {Material} from "./Material";
+import type {MaterialInstance} from "./MaterialInstance";
 import {EDITOR_PROPERTIES_FOR, type EditorProperties, string} from "../editor/editor-properties";
-import type {AssetID} from "./AssetID";
+import {AssetID} from "./AssetID";
 import {Library} from "../library/Library";
 
 export interface StaticMeshSubmesh {
@@ -18,7 +18,7 @@ export interface StaticMeshOptions {
     vertices: ArrayBufferLike,
     indices: ArrayBufferLike,
     submeshes: StaticMeshSubmesh[]
-    materials: Material[]
+    materialInstances: MaterialInstance[]
 }
 
 export interface StaticMeshFromGeometryOptions {
@@ -27,12 +27,17 @@ export interface StaticMeshFromGeometryOptions {
     geometry: Geometry
 }
 
-@Library.asset
+@Library.assetClassRegistry.register({
+    id: new AssetID('aaad1cc2-6d35-4d02-94d7-173b60afeaca'),
+    name: 'StaticMesh',
+    description: 'A static 3D mesh.',
+    icon: UIIcon.ViewInAr
+})
 export class StaticMesh extends Asset {
     vertices: Buffer;
     indices: Buffer;
     submeshes: StaticMeshSubmesh[];
-    materials: Material[] = [];
+    materialInstances: MaterialInstance[] = [];
 
     constructor(options: StaticMeshOptions) {
         super(options.id, options.name);
@@ -55,7 +60,7 @@ export class StaticMesh extends Asset {
 
         this.indices.upload(options.indices);
 
-        this.materials = options.materials;
+        this.materialInstances = options.materialInstances;
     }
 
     static fromGeometry(options: StaticMeshFromGeometryOptions): StaticMesh {
@@ -71,7 +76,7 @@ export class StaticMesh extends Asset {
                 indexCount: sm.indexCount,
                 materialIndex: sm.materialIndex
             })),
-            materials: geometry.materials
+            materialInstances: geometry.materialInstances
         });
     }
 
@@ -96,22 +101,33 @@ export class StaticMesh extends Asset {
     }
 
     dispose() {
-        for (const material of this.materials) {
-            material.dispose();
+        for (const materialInstance of this.materialInstances) {
+            materialInstance.dispose();
         }
     }
 
-    setMaterial(slotIndex: number, material: Material) {
-        if (slotIndex < 0 || slotIndex >= this.materials.length) {
-            throw new Error(`Material slot index ${slotIndex} is out of bounds for StaticMesh with ${this.materials.length} material slots.`);
+    clone(): Asset {
+        return new StaticMesh({
+            id: AssetID.Null,
+            name: this.name,
+            vertices: this.vertices.download(),
+            indices: this.indices.download(),
+            submeshes: this.submeshes.map(sm => ({...sm})),
+            materialInstances: this.materialInstances.map(mi => mi.clone())
+        });
+    }
+
+    setMaterialInstance(slotIndex: number, materialInstance: MaterialInstance) {
+        if (slotIndex < 0 || slotIndex >= this.materialInstances.length) {
+            throw new Error(`Material slot index ${slotIndex} is out of bounds for StaticMesh with ${this.materialInstances.length} material slots.`);
         }
 
-        const currentMaterial = this.materials[slotIndex];
+        const currentInstance = this.materialInstances[slotIndex];
 
-        if (currentMaterial && currentMaterial !== material) {
-            currentMaterial.dispose();
+        if (currentInstance && currentInstance !== materialInstance) {
+            currentInstance.dispose();
         }
 
-        this.materials[slotIndex] = material;
+        this.materialInstances[slotIndex] = materialInstance;
     }
 }

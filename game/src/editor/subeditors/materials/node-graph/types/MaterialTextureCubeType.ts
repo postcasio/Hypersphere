@@ -48,6 +48,10 @@ export class MaterialTextureCubeType extends MaterialValueType<AssetID, Construc
     deserializeValue(data: unknown): Value<MaterialTextureCubeType> {
         return new Value({type: this as MaterialTextureCubeType, data: new AssetID(String(data))});
     }
+
+    clone() {
+        return new MaterialTextureCubeType();
+    }
 }
 
 export function textureCube() {

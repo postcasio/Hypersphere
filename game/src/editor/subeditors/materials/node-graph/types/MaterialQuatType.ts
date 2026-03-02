@@ -44,6 +44,10 @@ export class MaterialQuatType extends MaterialValueType<Quat> {
     deserializeValue(data: unknown): Value<MaterialQuatType> {
         return new Value({type: this as MaterialQuatType, data: new Quat(...data as number[]) });
     }
+
+    clone() {
+        return new MaterialQuatType();
+    }
 }
 
 export function quat() {

@@ -38,7 +38,11 @@ export class MaterialStringType extends MaterialValueType<string> {
     }
 
     deserializeValue(data: unknown): Value<MaterialStringType> {
-        return new Value({ type: this as MaterialStringType, data: data as string });
+        return new Value({type: this as MaterialStringType, data: data as string});
+    }
+
+    clone() {
+        return new MaterialStringType();
     }
 }
 

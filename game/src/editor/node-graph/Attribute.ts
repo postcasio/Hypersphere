@@ -4,6 +4,7 @@ import type {ValueType} from "./ValueType";
 import {Value, type ValueData} from "./Value";
 import {Color} from "../../Color";
 import type {UIFieldType} from "../ui/types";
+import {UIGraphTypeSelectField} from "../ui/UIGraphTypeSelectField";
 
 export type AttributeValueType<T extends Attribute> = T extends Attribute<infer U> ? U : never;
 export type AttributeValidTypes<T extends Attribute> = T extends Attribute<ValueType, infer U> ? U : never;
@@ -34,6 +35,7 @@ export interface AttributeOptions<T extends Attribute> {
     isModifiable?: boolean;
     onChange?: (newValue: ValueData<AttributeValueType<T>>) => void;
     fieldOnly?: boolean;
+    configurableType?: boolean;
 }
 
 export abstract class Attribute<T extends ValueType = ValueType, U extends ValueType[] = ValueType[]> {
@@ -52,10 +54,11 @@ export abstract class Attribute<T extends ValueType = ValueType, U extends Value
     isParameterized: boolean = false;
     parameterName?: string;
     isModifiable: boolean = true;
-    typeSelectField?: UISelectField;
+    typeSelectField?: UIGraphTypeSelectField;
     typeLabel?: UIText;
     fieldOnly: boolean = false;
     deleted: boolean = false;
+    configurableType: boolean = false;
 
     onTypeChange?: (newType: ValueType) => void;
     onChange?: (newValue: ValueData<T>) => void; // NEW: user-provided callback when field value changes
@@ -74,6 +77,7 @@ export abstract class Attribute<T extends ValueType = ValueType, U extends Value
         this.titleWidget = options.titleWidget;
         this.isModifiable = options.isModifiable ?? true;
         this.fieldOnly = options.fieldOnly ?? false;
+        this.configurableType = options.configurableType ?? true;
     }
 
     setParameter(isParameter: boolean, parameterName?: string) {
@@ -107,16 +111,30 @@ export abstract class Attribute<T extends ValueType = ValueType, U extends Value
             }
 
             if (!hideTypeChangeWidget && this.validTypes.length > 1) {
-                children.push(this.typeSelectField = new UISelectField({
+                // Build types array - prepend current type if not found in validTypes
+                let types = this.validTypes as ValueType[];
+                if (!types.some(t => t.equalsStrict(this.type))) {
+                    types = [this.type, ...types];
+                }
+
+                children.push(this.typeSelectField = new UIGraphTypeSelectField({
                     id: this.id + "_type",
                     width: 100,
-                    options: this.validTypes.map(t => t.name),
-                    selectedIndex: this.validTypes.findIndex(t => t.canAccept(this.type)),
-                    onChangeIndex: (selectedIndex: number) => {
-                        const selectedType = this.validTypes[selectedIndex]!;
+                    types: types,
+                    selectedType: this.type,
+                    showConfigureButton: this.configurableType,
+                    onChange: (newType: ValueType) => {
+                        if (newType === this.type) {
+                            return;
+                        }
 
-                        this.changeType(selectedType);
-                    }
+                        this.changeType(newType as U[number]);
+                    },
+                    onConfigure: () => {
+                        this.node.graph.removeInvalidEdges();
+                        this.node.updateAttributeWidget(this);
+                    },
+                    modalContainer: this.node.graph.container,
                 }));
             } else {
                 children.push(this.typeLabel = new UIText({
@@ -161,7 +179,7 @@ export abstract class Attribute<T extends ValueType = ValueType, U extends Value
     }
 
     changeType(selectedType: U[number]) {
-        this.type = selectedType as T;
+        this.type = selectedType.clone() as T;
 
         if (this.validTypes.length == 1 && !this.validTypes.some(t => t.canAccept(selectedType))) {
             this.validTypes = [this.type] as unknown as U;

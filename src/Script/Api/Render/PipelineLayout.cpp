@@ -215,7 +215,8 @@ namespace HS::Script::Api
         JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
         JS::RootedObject thisObj(cx, args.thisv().toObjectOrNull());
         HS_JS_ASSERT(cx, thisObj, "Invalid PipelineLayout this object");
-        const auto& ranges = FromObject(thisObj)->GetData()->Native->GetPushConstantRanges();
+        auto* data = FromObject(thisObj)->GetData();
+        const auto& ranges = data->Native->GetPushConstantRanges();
         JS::RootedObject arr(cx, JS::NewArrayObject(cx, ranges.size()));
         HS_JS_ASSERT(cx, arr, "Failed to create pushConstantRanges array");
         for (u32 i = 0; i < ranges.size(); ++i)

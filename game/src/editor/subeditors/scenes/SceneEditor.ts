@@ -9,11 +9,22 @@ import {InspectorTool} from "../tools/InspectorTool";
 import {ActorComponent} from "../../../components/Actor";
 import {buildPropertyListFromObject, hasEditorSupport} from "../../editor-properties";
 import {getEntityName} from "../../../world/Entity";
+import {Editor} from "../../Editor";
+import {MaterialLibrary} from "../../../assets";
+import {materialLibraryEditorCreator, materialLibraryEditorLoader} from "../material-libraries/MaterialLibraryEditor";
 
 export interface SceneEditorOptions {
     asset: Scene;
 }
 
+@Editor.assetEditorRegistry.register({
+    id: new AssetID('b5c2cded-3b68-46bd-a1a8-a73d33c00cea'),
+    name: 'Scene Editor',
+    description: 'Editor for 3D scenes.',
+    assetClass: Scene,
+    create: sceneEditorCreator,
+    load: sceneEditorLoader
+})
 export class SceneEditor extends Subeditor<Scene> {
     world: World = new World();
 
@@ -140,7 +151,7 @@ export async function sceneEditorLoader(id: AssetID): Promise<SceneEditor> {
 
 export async function sceneEditorCreator(): Promise<SceneEditor> {
     const editor = new SceneEditor({
-        asset: new Scene({name: 'NewMaterial', id: new AssetID('00000000-0000-0000-0000-000000000001')})
+        asset: new Scene({name: 'NewScene', id: AssetID.Null})
     });
 
     await editor.initialize();

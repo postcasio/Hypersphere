@@ -3,6 +3,10 @@ import type {ComponentCtor} from "../world/types";
 import {Component} from "../components/Component";
 import {EDITOR_PROPERTIES_FOR, type EditorProperties, int} from "../editor/editor-properties";
 import {NameComponent} from "../components/Name";
+import {AssetID, Class} from "../assets";
+import {number, string} from "../hypergraph/types";
+import {Hypergraph} from "../hypergraph/Hypergraph";
+import {objectAssetId} from "../hypergraph/nativeClassIds";
 
 export class Actor {
     world: World;
@@ -64,3 +68,24 @@ export class Actor {
         return this.world.removeComponent(this.id, Ctor);
     }
 }
+
+export const assetId = new AssetID('6d05d9dd-384d-4d8a-9ff6-7800651651a9');
+
+Hypergraph.registerClass({
+    id: assetId,
+    name: 'Actor',
+    description: 'Base class for all actors in the world.'
+})(async (library) => new Class({
+    id: assetId,
+    name: 'Actor',
+    parent: await library.loadAsset(Class, objectAssetId),
+    script: {
+        nativeClass: Actor
+    },
+    methods: [
+        { name: 'getName', arguments: [], returnType: string() },
+    ],
+    properties: [
+        { name: 'id', type: number(), initialValue: undefined }
+    ]
+}));

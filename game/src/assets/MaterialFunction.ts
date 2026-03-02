@@ -69,7 +69,11 @@ export interface MaterialFunctionOptions {
     outputs: MaterialFunctionOutputAttribute[];
 }
 
-@Library.asset
+@Library.assetClassRegistry.register({
+    id: new AssetID('ee7b4ef4-1a59-44f2-bc35-71d41acf62f7'),
+    name: 'MaterialFunction',
+    description: 'A reusable function for use in material shaders.'
+})
 export class MaterialFunction extends Asset {
     functionName: string;
     source: string;
@@ -96,7 +100,7 @@ export class MaterialFunction extends Asset {
 
     clone(): MaterialFunction {
         return new MaterialFunction({
-            id: this.id,
+            id: AssetID.Null,
             name: this.name,
             functionName: this.functionName,
             source: this.source,

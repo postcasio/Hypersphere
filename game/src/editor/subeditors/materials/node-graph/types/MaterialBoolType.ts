@@ -42,6 +42,10 @@ export class MaterialBoolType extends MaterialValueType<boolean> {
     deserializeValue(data: unknown): Value<MaterialBoolType> {
         return new Value({type: this as MaterialBoolType, data: Boolean(data)});
     }
+
+    clone() {
+        return new MaterialBoolType();
+    }
 }
 
 export function bool() {

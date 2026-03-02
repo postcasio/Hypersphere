@@ -41,6 +41,10 @@ export class MaterialMat4Type extends MaterialValueType<Mat4> {
     deserializeValue(data: unknown): Value<MaterialMat4Type> {
         return new Value({ type: this as MaterialMat4Type, data: new Mat4(data as number[]) });
     }
+
+    clone() {
+        return new MaterialMat4Type();
+    }
 }
 
 export function mat4() {

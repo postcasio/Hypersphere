@@ -4,6 +4,8 @@ export {EditorPropertyTypeImpl, primitive} from './EditorPropertyTypeImpl';
 export {arrayOf} from './arrayOf';
 export {float} from './float';
 export {instanceOf} from './instanceOf';
+export {assetRefOf} from './assetRefOf';
+export {classAssetRefOf} from './classAssetRefOf';
 export {instanceOfSchema} from './instanceOfSchema';
 export {int} from './int';
 export {mapOf} from './mapOf';

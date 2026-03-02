@@ -1,6 +1,6 @@
 // filepath: /Users/dominic/CLionProjects/Hypersphere/game/src/geometry/BoxGeometry.ts
 import {Geometry} from "./Geometry"; // changed from type-only import to value import
-import {Material} from "../assets/Material";
+import {MaterialInstance} from "../assets/MaterialInstance";
 import {vertexBufferLayout} from "../RenderContext";
 
 // Face options for box geometry
@@ -8,16 +8,16 @@ export interface BoxGeometryOptionsSingleMaterial {
     width: number;
     height: number;
     depth: number;
-    // material is optional now
-    material?: Material;
+    // materialInstance is optional now
+    materialInstance?: MaterialInstance;
 }
 
 export interface BoxGeometryOptionsMultiMaterial {
     width: number;
     height: number;
     depth: number;
-    // materials may be undefined or an empty array. If empty, geometry will use material index 0 for all submeshes.
-    materials?: Material[]; // Expect exactly 6 materials when provided and non-empty
+    // materialInstances may be undefined or an empty array. If empty, geometry will use material index 0 for all submeshes.
+    materialInstances?: MaterialInstance[]; // Expect exactly 6 materialInstances when provided and non-empty
 }
 
 export type BoxGeometryOptions = BoxGeometryOptionsSingleMaterial | BoxGeometryOptionsMultiMaterial;
@@ -32,21 +32,21 @@ export class BoxGeometry extends Geometry {
             throw new Error(`BoxGeometry dimensions must be > 0. Received width=${options.width}, height=${options.height}, depth=${options.depth}`);
         }
 
-        // Determine materials per face
-        let materials: Material[];
-        if ("material" in options && (options as any).material !== undefined) {
-            const m = (options as BoxGeometryOptionsSingleMaterial).material as Material;
-            materials = [m, m, m, m, m, m];
+        // Determine materialInstances per face
+        let materialInstances: MaterialInstance[];
+        if ("materialInstance" in options && (options as any).materialInstance !== undefined) {
+            const m = (options as BoxGeometryOptionsSingleMaterial).materialInstance as MaterialInstance;
+            materialInstances = [m, m, m, m, m, m];
         } else {
-            const mats = (options as BoxGeometryOptionsMultiMaterial).materials;
-            // allow undefined or empty materials array: empty means "no materials provided"
+            const mats = (options as BoxGeometryOptionsMultiMaterial).materialInstances;
+            // allow undefined or empty materialInstances array: empty means "no materialInstances provided"
             if (!mats || mats.length === 0) {
-                materials = [];
+                materialInstances = [];
             } else {
                 if (mats.length !== 6) {
-                    throw new Error(`BoxGeometry requires exactly 6 materials when providing an array, got ${mats.length}`);
+                    throw new Error(`BoxGeometry requires exactly 6 materialInstances when providing an array, got ${mats.length}`);
                 }
-                materials = mats.slice();
+                materialInstances = mats.slice();
             }
         }
 
@@ -60,7 +60,7 @@ export class BoxGeometry extends Geometry {
         const verticesBuffer = new ArrayBuffer(vertexCount * vertexBufferLayout.stride);
         const indicesBuffer = new ArrayBuffer(indexCount * Uint32Array.BYTES_PER_ELEMENT);
 
-        super(verticesBuffer, indicesBuffer, materials);
+        super(verticesBuffer, indicesBuffer, materialInstances);
 
         // Helper to assign axis component by index (0=x,1=y,2=z)
         function setAxis(vec: Vec3, axis: number, value: number) {
@@ -139,9 +139,9 @@ export class BoxGeometry extends Geometry {
             }
 
             // Add submesh (baseVertex always 0; indices reference global vertex space)
-            // If no materials were provided (materials.length === 0) we must use material index 0
-            // so shaders / render code that index into materials don't crash. Otherwise use the requested index.
-            const resolvedMaterialIndex = (materials.length === 0) ? 0 : materialIndex;
+            // If no materialInstances were provided (materialInstances.length === 0) we must use material index 0
+            // so shaders / render code that index into materialInstances don't crash. Otherwise use the requested index.
+            const resolvedMaterialIndex = (materialInstances.length === 0) ? 0 : materialIndex;
             this.addSubmesh(0, indicesStart, faceIndexCount, resolvedMaterialIndex);
         };
 

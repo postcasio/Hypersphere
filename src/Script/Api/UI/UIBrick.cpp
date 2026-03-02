@@ -5,7 +5,9 @@
 #include <js/Array.h>
 #include <js/Conversions.h>
 #include <js/RootingAPI.h>
+#include "UIPopup.h"
 #include "../../JSHelper2.h"
+#include "../../../Log.h"
 
 namespace HS::Script::Api::UI
 {
@@ -21,6 +23,10 @@ namespace HS::Script::Api::UI
         if (data->Left)
         {
             JS::TraceEdge(trc, &data->Left, "UIBrick::Left");
+        }
+        if (data->Popup)
+        {
+            JS::TraceEdge(trc, &data->Popup, "UIBrick::Popup");
         }
 
         UIContainer::Trace(trc, obj);
@@ -45,6 +51,7 @@ namespace HS::Script::Api::UI
         auto* data = new Data{};
         FromObject(obj)->SetData(data);
         data->Left = JS::Heap<JSObject*>{nullptr};
+        data->Popup = JS::Heap<JSObject*>{nullptr};
         data->Id.clear();
         data->Width = 0.0f;
         return UIContainer::InitPrivateData(cx, obj);
@@ -80,6 +87,19 @@ namespace HS::Script::Api::UI
         if (leftObj)
         {
             data->Left = JS::Heap<JSObject*>{leftObj};
+        }
+
+        // optional popup
+        JS::RootedObject popupObj(cx);
+        if (!JSHelper2::ReadPropOptionalWrapperObject(cx, opts, "popup", UIPopup::Proto, &popupObj))
+        {
+            outError = "popup must be a UIPopup";
+            return false;
+        }
+
+        if (popupObj)
+        {
+            data->Popup = JS::Heap<JSObject*>{popupObj};
         }
 
         // optional width (number)
@@ -196,6 +216,51 @@ namespace HS::Script::Api::UI
         return true;
     }
 
+    bool UIBrick::JSGetPopup(JSContext* cx, u32 argc, JS::Value* vp)
+    {
+        JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
+        JS::RootedObject thisObj(cx, args.thisv().toObjectOrNull());
+
+        auto* data = FromObject(thisObj)->GetData();
+        if (data->Popup)
+        {
+            args.rval().setObject(*data->Popup);
+        }
+        else
+        {
+            args.rval().setUndefined();
+        }
+
+        return true;
+    }
+
+    bool UIBrick::JSSetPopup(JSContext* cx, u32 argc, JS::Value* vp)
+    {
+        JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
+        JS::RootedObject thisObj(cx, args.thisv().toObjectOrNull());
+
+        auto* data = FromObject(thisObj)->GetData();
+
+        JS::RootedObject popupObj(cx);
+        if (!JSHelper2::ReadArgOptionalWrapperObject(cx, args, 0, UIPopup::Proto, &popupObj))
+        {
+            JS_ReportErrorUTF8(cx, "popup must be a UIPopup");
+            return false;
+        }
+
+        if (popupObj)
+        {
+            data->Popup = JS::Heap<JSObject*>{popupObj};
+        }
+        else
+        {
+            data->Popup = JS::Heap<JSObject*>{nullptr};
+        }
+
+        args.rval().setUndefined();
+        return true;
+    }
+
     bool UIBrick::JSGetWidth(JSContext* cx, u32 argc, JS::Value* vp)
     {
         JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
@@ -258,13 +323,14 @@ namespace HS::Script::Api::UI
             outer_size = ImVec2(data->Width, 0.0f);
         }
 
+        ImGui::BeginGroup();
         if (!ImGui::BeginTable("uibrick_table", 2, ImGuiTableFlags_None, outer_size))
-         {
-             if (!data->Id.empty()) ImGui::PopID();
-             ImGui::PopID();
-             args.rval().setUndefined();
-             return true;
-         }
+        {
+            if (!data->Id.empty()) ImGui::PopID();
+            ImGui::PopID();
+            args.rval().setUndefined();
+            return true;
+        }
 
         ImGui::TableSetupColumn("Left", ImGuiTableColumnFlags_WidthFixed, 40.0);
         ImGui::TableSetupColumn("Main", ImGuiTableColumnFlags_WidthStretch);
@@ -288,6 +354,7 @@ namespace HS::Script::Api::UI
             if (!JSHelper2::CallMethod(cx, leftObj, "render", argv, &rval))
             {
                 ImGui::EndTable();
+                ImGui::EndGroup();
                 if (!data->Id.empty()) ImGui::PopID();
                 ImGui::PopID();
                 return false;
@@ -317,6 +384,7 @@ namespace HS::Script::Api::UI
                     if (!JSHelper2::CallMethod(cx, childObj, "render", argv, &rval))
                     {
                         ImGui::EndTable();
+                        ImGui::EndGroup();
                         if (!data->Id.empty()) ImGui::PopID();
                         ImGui::PopID();
                         return false;
@@ -326,6 +394,26 @@ namespace HS::Script::Api::UI
         }
 
         ImGui::EndTable();
+        ImGui::EndGroup();
+
+        // Compute hovered rect after table so the rect covers the full brick.
+        const auto pMin = ImVec2(startPos.x, startPos.y);
+        const auto pMax = ImVec2(startPos.x + (data->Width > 0 ? data->Width : ImGui::GetContentRegionAvail().x), startPos.y + 44.0f);
+        const auto hovered = ImGui::IsMouseHoveringRect(pMin, pMax);
+
+        // On click: open popup
+        if (hovered && data->Popup && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+        {
+            Log::Info("Brick clicked");
+            JS::RootedObject popupObj(cx, data->Popup);
+            JS::RootedValue openVal(cx, JS::BooleanValue(true));
+            if (!JS_SetProperty(cx, popupObj, "open", openVal))
+            {
+                ImGui::PopID();
+                if (!data->Id.empty()) ImGui::PopID();
+                return false;
+            }
+        }
 
         if (!data->Id.empty()) ImGui::PopID();
         ImGui::PopID();
@@ -333,9 +421,6 @@ namespace HS::Script::Api::UI
         const auto endPos = ImGui::GetCursorScreenPos();
         // Restore to first channel using splitter
         splitter.SetCurrentChannel(drawList, 0);
-        const auto pMin = ImVec2(startPos.x, startPos.y);
-        const auto pMax = ImVec2(startPos.x + (data->Width > 0 ? data->Width : ImGui::GetContentRegionAvail().x), startPos.y + 44.0f);
-        const auto hovered = ImGui::IsMouseHoveringRect(pMin, pMax);
         drawList->AddRectFilled(
             pMin,
             pMax,
@@ -345,6 +430,20 @@ namespace HS::Script::Api::UI
         ImGui::RenderFrameBorder(pMin, pMax, ImGui::GetStyle().FrameRounding);
         // Merge using the splitter instance
         splitter.Merge(drawList);
+
+        // Render popup (after splitter merge so it draws on top)
+        if (data->Popup)
+        {
+            ImGui::SetNextWindowPos({pMin.x, pMax.y + ImGui::GetStyle().ItemSpacing.y}, ImGuiCond_Appearing);
+            ImGui::SetNextWindowSize({pMax.x - pMin.x, 200.0f}, ImGuiCond_Appearing);
+            JS::RootedObject popupObj(cx, data->Popup);
+            JS::RootedValue rval(cx);
+            JS::RootedValueArray<0> argv(cx);
+            if (!JSHelper2::CallMethod(cx, popupObj, "render", argv, &rval))
+            {
+                return false;
+            }
+        }
 
         args.rval().setUndefined();
         return true;

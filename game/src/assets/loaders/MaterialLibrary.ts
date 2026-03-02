@@ -57,7 +57,6 @@ function instantiateType(serialized: { id: string; args: unknown }) {
     return new ctor(...(ctor as any).deserialize(serialized.args));
 }
 
-@Library.loader(MaterialLibrary)
 export class MaterialLibraryLoader implements Loader<MaterialLibrary> {
     async load(library: Library, assetRecord: AssetRecord): Promise<MaterialLibrary> {
         const assetPath = library.resolveAssetPath(assetRecord);

@@ -11,15 +11,23 @@
 namespace HS::Script::Api::UI
 {
     static bool ParseOptions(JSContext* cx, JS::HandleValue arg, std::string& outHeading, JS::Heap<JSObject*>& outId,
-                             JS::Heap<JSObject*>& outOnChange, JS::Heap<JSObject*>& outFieldWidget,
+                             JS::Heap<JSObject*>& outOnChange, JS::Heap<JSObject*>& outOnSelect,
+                             JS::Heap<JSObject*>& outFieldWidget,
                              bool& outExpanded,
+                             bool& outSelectable,
+                             JS::Heap<JS::Value>& outSelected,
+                             bool& outInline,
                              std::string& outError)
     {
         outHeading.clear();
         outId = nullptr;
         outOnChange = JS::Heap<JSObject*>{nullptr};
+        outOnSelect = JS::Heap<JSObject*>{nullptr};
         outFieldWidget = JS::Heap<JSObject*>{nullptr};
         outExpanded = false;
+        outSelectable = false;
+        outSelected = JS::Heap<JS::Value>{JS::BooleanValue(false)};
+        outInline = false;
         outError.clear();
 
         if (!arg.isObject())
@@ -54,11 +62,43 @@ namespace HS::Script::Api::UI
             return false;
         }
 
+        if (!JSHelper2::ReadPropOptionalFunction(cx, opts, "onSelect", outOnSelect))
+        {
+            outError = "onSelect must be a function";
+            return false;
+        }
+
         // optional boolean expanded
         if (!JSHelper2::ReadPropOptionalBool(cx, opts, "expanded", outExpanded))
         {
             outError = "expanded must be a boolean";
             return false;
+        }
+
+        // optional selectable bool
+        if (!JSHelper2::ReadPropOptionalBool(cx, opts, "selectable", outSelectable))
+        {
+            outError = "selectable must be a boolean";
+            return false;
+        }
+
+        // 'selected' can be boolean or function (mirrors UIPropertyItem)
+        JS::RootedValue tmpVal(cx);
+        if (JS_GetProperty(cx, opts, "selected", &tmpVal))
+        {
+            if ((tmpVal.isObject() && JS::IsCallable(&tmpVal.toObject())) || tmpVal.isBoolean())
+            {
+                outSelected = JS::Heap<JS::Value>{tmpVal};
+            }
+            else if (tmpVal.isUndefined() || tmpVal.isNull())
+            {
+                outSelected = JS::Heap<JS::Value>{JS::BooleanValue(false)};
+            }
+            else
+            {
+                outError = "selected must be a boolean or a function";
+                return false;
+            }
         }
 
         // fieldWidget can be any object (widget) or a function; read as object if present
@@ -72,6 +112,13 @@ namespace HS::Script::Api::UI
         if (fwObj)
         {
             outFieldWidget = JS::Heap<JSObject*>{fwObj};
+        }
+
+        // optional boolean inline
+        if (!JSHelper2::ReadPropOptionalBool(cx, opts, "inline", outInline))
+        {
+            outError = "inline must be a boolean";
+            return false;
         }
 
         return true;
@@ -94,9 +141,17 @@ namespace HS::Script::Api::UI
         {
             JS::TraceEdge(trc, &data->OnChangeCb, "UIPropertyList::OnChangeCb");
         }
+        if (data->OnSelectCb)
+        {
+            JS::TraceEdge(trc, &data->OnSelectCb, "UIPropertyList::OnSelectCb");
+        }
         if (data->FieldWidget)
         {
             JS::TraceEdge(trc, &data->FieldWidget, "UIPropertyList::FieldWidget");
+        }
+        if (!data->Selected.isUndefined())
+        {
+            JS::TraceEdge(trc, &data->Selected, "UIPropertyList::Selected");
         }
         UIContainer::Trace(trc, obj);
     }
@@ -106,7 +161,11 @@ namespace HS::Script::Api::UI
         auto* data = new Data{};
         FromObject(obj)->SetData(data);
         data->OnChangeCb = JS::Heap<JSObject*>{nullptr};
+        data->OnSelectCb = JS::Heap<JSObject*>{nullptr};
         data->FieldWidget = JS::Heap<JSObject*>{nullptr};
+        data->Selectable = false;
+        data->Selected = JS::Heap<JS::Value>{JS::BooleanValue(false)};
+        data->Inline = false;
         return UIContainer::InitPrivateData(cx, obj);
     }
 
@@ -130,7 +189,8 @@ namespace HS::Script::Api::UI
     bool UIPropertyList::Constructor(JSContext* cx, u32 argc, JS::Value* vp)
     {
         JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
-        JS::RootedObject thisObj(cx, AsObject(Create(cx, JS_NewObjectForConstructor(cx, &UIPropertyList::Clasp, args))));
+        JS::RootedObject
+            thisObj(cx, AsObject(Create(cx, JS_NewObjectForConstructor(cx, &UIPropertyList::Clasp, args))));
 
         if (argc > 0)
         {
@@ -139,11 +199,16 @@ namespace HS::Script::Api::UI
             std::string heading;
             JS::Heap<JSObject*> id{nullptr};
             JS::Heap<JSObject*> onChange{nullptr};
+            JS::Heap<JSObject*> onSelect{nullptr};
             JS::Heap<JSObject*> fieldWidget{nullptr};
             bool expanded = false;
+            bool selectable = false;
+            JS::Heap<JS::Value> selected{JS::BooleanValue(false)};
+            bool inlineValueColumn = false;
             std::string parseError;
 
-            if (!ParseOptions(cx, v, heading, id, onChange, fieldWidget, expanded, parseError))
+            if (!ParseOptions(cx, v, heading, id, onChange, onSelect, fieldWidget, expanded, selectable, selected,
+                              inlineValueColumn, parseError))
             {
                 JS_ReportErrorUTF8(cx, "UIPropertyList: %s", parseError.c_str());
                 return false;
@@ -152,8 +217,12 @@ namespace HS::Script::Api::UI
             data->Heading = heading;
             data->Id = id;
             data->OnChangeCb = onChange;
+            data->OnSelectCb = onSelect;
             data->FieldWidget = fieldWidget;
             data->Expanded = expanded;
+            data->Selectable = selectable;
+            data->Selected = selected;
+            data->Inline = inlineValueColumn;
 
             // optional children
             if (v.isObject())
@@ -277,6 +346,42 @@ namespace HS::Script::Api::UI
         return true;
     }
 
+    bool UIPropertyList::JSGetOnSelect(JSContext* cx, u32 argc, JS::Value* vp)
+    {
+        JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
+        JS::RootedObject thisObj(cx, args.thisv().toObjectOrNull());
+
+        auto* data = FromObject(thisObj)->GetData();
+
+        if (data->OnSelectCb)
+        {
+            args.rval().setObject(*data->OnSelectCb);
+        }
+        else
+        {
+            args.rval().setUndefined();
+        }
+
+        return true;
+    }
+
+    bool UIPropertyList::JSSetOnSelect(JSContext* cx, u32 argc, JS::Value* vp)
+    {
+        JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
+        JS::RootedObject thisObj(cx, args.thisv().toObjectOrNull());
+
+        auto* data = FromObject(thisObj)->GetData();
+
+        if (!JSHelper2::ReadSetterArgOptionalFunction(cx, args, 0, data->OnSelectCb))
+        {
+            JS_ReportErrorUTF8(cx, "onSelect must be a function");
+            return false;
+        }
+
+        args.rval().setUndefined();
+        return true;
+    }
+
     bool UIPropertyList::JSGetFieldWidget(JSContext* cx, u32 argc, JS::Value* vp)
     {
         JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
@@ -346,6 +451,94 @@ namespace HS::Script::Api::UI
         return true;
     }
 
+    bool UIPropertyList::JSGetSelectable(JSContext* cx, u32 argc, JS::Value* vp)
+    {
+        JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
+        JS::RootedObject thisObj(cx, args.thisv().toObjectOrNull());
+        auto* data = FromObject(thisObj)->GetData();
+        args.rval().setBoolean(data->Selectable);
+        return true;
+    }
+
+    bool UIPropertyList::JSSetSelectable(JSContext* cx, u32 argc, JS::Value* vp)
+    {
+        JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
+        JS::RootedObject thisObj(cx, args.thisv().toObjectOrNull());
+        auto* data = FromObject(thisObj)->GetData();
+
+        bool val = false;
+        if (!JSHelper2::ReadArgBool(cx, args, 0, val))
+        {
+            JS_ReportErrorUTF8(cx, "selectable must be a boolean");
+            return false;
+        }
+
+        data->Selectable = val;
+        args.rval().setUndefined();
+        return true;
+    }
+
+    bool UIPropertyList::JSGetSelected(JSContext* cx, u32 argc, JS::Value* vp)
+    {
+        JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
+        JS::RootedObject thisObj(cx, args.thisv().toObjectOrNull());
+        auto* data = FromObject(thisObj)->GetData();
+
+        JS::RootedValue outVal(cx);
+        outVal.set(data->Selected);
+        args.rval().set(outVal);
+        return true;
+    }
+
+    bool UIPropertyList::JSSetSelected(JSContext* cx, u32 argc, JS::Value* vp)
+    {
+        JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
+        JS::RootedObject thisObj(cx, args.thisv().toObjectOrNull());
+        auto* data = FromObject(thisObj)->GetData();
+
+        JS::RootedValue v(cx, args.get(0));
+        if ((v.isObject() && JS::IsCallable(&v.toObject())) || v.isBoolean())
+        {
+            data->Selected = v;
+        }
+        else
+        {
+            JS_ReportErrorUTF8(cx, "selected must be a boolean or a function");
+            return false;
+        }
+
+        args.rval().setUndefined();
+        return true;
+    }
+
+    bool UIPropertyList::JSGetInline(JSContext* cx, u32 argc, JS::Value* vp)
+    {
+        JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
+        JS::RootedObject thisObj(cx, args.thisv().toObjectOrNull());
+        auto* data = FromObject(thisObj)->GetData();
+        args.rval().setBoolean(data->Inline);
+        return true;
+    }
+
+    bool UIPropertyList::JSSetInline(JSContext* cx, u32 argc, JS::Value* vp)
+    {
+        JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
+        JS::RootedObject thisObj(cx, args.thisv().toObjectOrNull());
+
+        auto* data = FromObject(thisObj)->GetData();
+
+        bool v = false;
+        if (!JSHelper2::ReadArgBool(cx, args, 0, v))
+        {
+            JS_ReportErrorUTF8(cx, "inline must be a boolean");
+            return false;
+        }
+
+        data->Inline = v;
+        args.rval().setUndefined();
+        return true;
+    }
+
     bool UIPropertyList::JSFuncRender(JSContext* cx, u32 argc, JS::Value* vp)
     {
         JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
@@ -389,13 +582,24 @@ namespace HS::Script::Api::UI
 
         if (ownTable)
         {
-            if (ImGui::BeginTable("propertyTable", 2, ImGuiTableFlags_BordersInnerV |
-                                                     ImGuiTableFlags_RowBg))
+            bool beginTable;
+            if (data->Inline)
             {
-                ImGui::TableSetupColumn("Property", ImGuiTableColumnFlags_WidthStretch);
-                ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthFixed, 228.0f);
+                beginTable = ImGui::BeginTable("propertyTable", 2, ImGuiTableFlags_BordersInnerV |
+                                               ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_NoHostExtendX | ImGuiTableFlags_Resizable);
             }
             else
+            {
+                beginTable = ImGui::BeginTable("propertyTable", 2, ImGuiTableFlags_BordersInnerV |
+                                               ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable);
+                if (beginTable)
+                {
+                    ImGui::TableSetupColumn("Property", ImGuiTableColumnFlags_WidthStretch);
+                    ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthFixed, 228.0f);
+                }
+            }
+
+            if (!beginTable)
             {
                 if (pushId != 0)
                 {
@@ -405,7 +609,6 @@ namespace HS::Script::Api::UI
                 return true;
             }
         }
-
         if (!data->Heading.empty())
         {
             ImGui::TableNextRow();
@@ -424,18 +627,21 @@ namespace HS::Script::Api::UI
                 fullRowActive = true;
             }
 
-            // Render a +/- before the heading and make the whole first column clickable to toggle expand
-            ImGui::Dummy({ImGui::GetStyle().FramePadding.x * static_cast<float>(depth) * 4.0f, 0.0f}); // indent according to depth
-             ImGui::SameLine();
-             ImGui::AlignTextToFramePadding();
-            // build visible label and unique id: visible part is "+/- heading"; suffix after "##" is hidden id
-            std::string visible = std::string(reinterpret_cast<const char*>(data->Expanded ? ICON_MD_INDETERMINATE_CHECK_BOX : ICON_MD_ADD_BOX)) + std::string(" ") + data->Heading;
-            std::string uniqueSuffix = "##ui_proplist";
-            std::string selectableLabel = visible + uniqueSuffix;
+            // indent according to depth
+            ImGui::Dummy({ImGui::GetStyle().FramePadding.x * static_cast<float>(depth) * 4.0f, 0.0f});
+            ImGui::SameLine();
 
-            // make the selectable span the full width of the first column so clicks anywhere toggle
-            float colWidth = ImGui::GetContentRegionAvail().x;
-            if (ImGui::Selectable(selectableLabel.c_str(), false, ImGuiSelectableFlags_None, ImVec2(colWidth, 0)))
+            // +/- button toggles expansion
+            const char* icon = reinterpret_cast<const char*>(data->Expanded
+                                                                 ? ICON_MD_INDETERMINATE_CHECK_BOX
+                                                                 : ICON_MD_ADD_BOX);
+            // Render as text (no button styling) and toggle on click
+            ImGui::PushFont(nullptr, 12.0f);
+            ImGui::AlignTextToFramePadding();
+            ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 2.0f);
+            ImGui::TextUnformatted(icon);
+            ImGui::PopFont();
+            if (ImGui::IsItemHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
             {
                 bool wasExpanded = data->Expanded;
                 data->Expanded = !data->Expanded;
@@ -451,9 +657,80 @@ namespace HS::Script::Api::UI
                         {
                             UIUtils::TableFullRowEnd(restore_x);
                         }
-                         return false;
+                        return false;
                     }
                 }
+            }
+
+            ImGui::SameLine();
+
+            // label click triggers onSelect / selection (does NOT toggle expand)
+            float colWidth = ImGui::GetContentRegionAvail().x;
+            // label click triggers onSelect / selection (does NOT toggle expand)
+            bool clickedLabel = false;
+            bool isSelected = false;
+
+            if (data->Selectable)
+            {
+                JS::RootedValue selVal(cx);
+                JS::RootedValue storedSel(cx, data->Selected);
+                if (!JSHelper2::ResolveValue(cx, storedSel, &selVal))
+                {
+                    if (fullRowActive)
+                    {
+                        UIUtils::TableFullRowEnd(restore_x);
+                    }
+                    return false;
+                }
+
+                if (selVal.isBoolean())
+                {
+                    isSelected = selVal.toBoolean();
+                }
+                else if (selVal.isNumber())
+                {
+                    isSelected = selVal.toNumber() != 0.0;
+                }
+
+                // Ensure unique ImGui ID even if multiple lists share the same heading
+                std::string labelId = data->Heading + "##ui_proplist_label";
+                if (idData)
+                {
+                    labelId += std::to_string(idData->GetID());
+                }
+
+                clickedLabel = ImGui::Selectable(labelId.c_str(), isSelected, ImGuiSelectableFlags_None,
+                                                 ImVec2(colWidth, 0));
+
+                if (clickedLabel)
+                {
+                    bool newSelected = !isSelected;
+
+                    if (data->Selected.isBoolean())
+                    {
+                        data->Selected = JS::BooleanValue(newSelected);
+                    }
+
+                    if (data->OnSelectCb)
+                    {
+                        JS::RootedValueArray<1> argv(cx);
+                        argv[0].setBoolean(newSelected);
+                        JS::RootedValue rval(cx);
+                        if (!JSHelper2::CallFunction(cx, data->OnSelectCb, argv, &rval))
+                        {
+                            if (fullRowActive)
+                            {
+                                UIUtils::TableFullRowEnd(restore_x);
+                            }
+                            return false;
+                        }
+                    }
+                }
+            }
+            else
+            {
+                // Non-selectable: render a plain label (matches UIPropertyItem behavior).
+                ImGui::TextUnformatted(data->Heading.c_str());
             }
 
             // Render field widget in the second column of the heading row if present
@@ -472,7 +749,6 @@ namespace HS::Script::Api::UI
             }
             else
             {
-                // close the full-row mode if we opened it
                 UIUtils::TableFullRowEnd(restore_x);
             }
         }
@@ -487,8 +763,8 @@ namespace HS::Script::Api::UI
             args.rval().setUndefined();
             return true;
         }
-
         // Only render children when expanded
+
         if (data->Expanded)
         {
             for (u32 i = 0; i < len; ++i)
@@ -496,56 +772,28 @@ namespace HS::Script::Api::UI
                 JS::RootedValue elem(cx);
                 if (!JS_GetElement(cx, childrenObj, i, &elem)) continue;
                 if (!elem.isObject()) continue;
+
                 JS::RootedObject childObj(cx, &elem.toObject());
+                JS::RootedValueArray<1> argv(cx);
+                JS::RootedValue depthVal(cx);
+                depthVal.setInt32(depth + 1);
+                argv[0].set(depthVal);
 
-                if (JSHelper2::InstanceOf(cx, childObj, UIPropertyList::Proto))
+                JS::RootedValue rval(cx);
+
+                if (!JSHelper2::CallMethod(cx, childObj, "render", argv, &rval))
                 {
-                    JS::RootedValueArray<1> argv(cx);
-                    JS::RootedValue depthVal(cx);
-                    depthVal.setInt32(depth + 1);
-                    argv[0].set(depthVal);
-
-                    JS::RootedValue rval(cx);
-
-                    if (!JSHelper2::CallMethod(cx, childObj, "render", argv, &rval))
+                    if (ownTable)
                     {
-                        if (ownTable)
-                        {
-                            ImGui::EndTable();
-                        }
-
-                        if (pushId != 0)
-                        {
-                            ImGui::PopID();
-                        }
-
-                        return false;
+                        ImGui::EndTable();
                     }
-                }
-                else
-                {
-                    // Pass depth + 1 to non-list children so UIPropertyItem (and others) can indent
-                    JS::RootedValueArray<1> argv(cx);
-                    JS::RootedValue depthVal(cx);
-                    depthVal.setInt32(depth + 1);
-                    argv[0].set(depthVal);
 
-                    JS::RootedValue rval(cx);
-
-                    if (!JSHelper2::CallMethod(cx, childObj, "render", argv, &rval))
+                    if (pushId != 0)
                     {
-                        if (ownTable)
-                        {
-                            ImGui::EndTable();
-                        }
-
-                        if (pushId != 0)
-                        {
-                            ImGui::PopID();
-                        }
-
-                        return false;
+                        ImGui::PopID();
                     }
+
+                    return false;
                 }
             }
         }
@@ -565,7 +813,9 @@ namespace HS::Script::Api::UI
 
     void UIPropertyList::Initialize(JSContext* cx, const JS::RootedObject& global)
     {
-        Proto = {cx, JS_InitClass(cx, global, nullptr, UIContainer::Proto, Clasp.name, &Constructor, 0, Properties,
-                                   Methods, StaticProperties, StaticMethods)};
+        Proto = {
+            cx, JS_InitClass(cx, global, nullptr, UIContainer::Proto, Clasp.name, &Constructor, 0, Properties,
+                             Methods, StaticProperties, StaticMethods)
+        };
     }
 }

@@ -5,42 +5,13 @@ import {ArraySchema} from "../../../../../StructDesc";
 import {MaterialGraph} from "../MaterialGraph";
 import {AssetID} from "../../../../../assets";
 import z from "zod";
-
-const SerializedMaterialTypeRefSchema = z.object({
-    /** MaterialGraph.typeRegistry id */
-    id: z.string(),
-    /** optional args blob for the type's static deserialize() */
-    args: z.unknown().optional(),
-});
+import {deserializeType, SerializedTypeSchema, serializeType} from "../../../../node-graph/Serializer";
 
 export const SerializeMaterialArrayTypeSchema = z.object({
-    elementType: SerializedMaterialTypeRefSchema.optional(),
+    elementType: SerializedTypeSchema.optional(),
     /** Optional fixed length for the array type (UI + schema hint). */
     length: z.number().int().positive().optional(),
 });
-
-function serializeMaterialTypeRef(type: MaterialValueType): z.infer<typeof SerializedMaterialTypeRefSchema> {
-    const typeId = MaterialGraph.typeRegistry.getId(type.constructor as any);
-    if (!typeId) {
-        throw new Error(`Material type ${type.constructor?.name ?? 'unknown'} not registered in MaterialGraph.typeRegistry`);
-    }
-
-    const args = (type as any).serialize?.();
-    return {
-        id: typeId.toString(),
-        args,
-    };
-}
-
-function deserializeMaterialTypeRef(ref: z.infer<typeof SerializedMaterialTypeRefSchema>): MaterialValueType {
-    const typeCtor = MaterialGraph.typeRegistry.getById(new AssetID(ref.id));
-    if (!typeCtor) {
-        throw new Error(`Unknown material type id: ${ref.id}`);
-    }
-
-    const args: any[] = (typeCtor as any).deserialize?.(ref.args) ?? [];
-    return new (typeCtor as any)(...args);
-}
 
 @MaterialGraph.typeRegistry.register({
     name: 'Array',
@@ -129,16 +100,23 @@ export class MaterialArrayType<TElement = any> extends MaterialValueType<TElemen
 
     serialize() {
         return {
-            elementType: this.elementType ? serializeMaterialTypeRef(this.elementType) : undefined,
+            elementType: this.elementType ? serializeType(this.elementType, MaterialGraph.typeRegistry) : undefined,
             length: this.length,
         };
     }
 
-    static deserialize(data: unknown): any[] {
+    static async deserialize(data: unknown): Promise<any[]> {
         const parsed = SerializeMaterialArrayTypeSchema.parse(data);
-        const elementType = parsed.elementType ? deserializeMaterialTypeRef(parsed.elementType) : undefined;
+        const elementType = parsed.elementType ? await deserializeType(parsed.elementType, MaterialGraph.typeRegistry) : undefined;
         const length = parsed.length;
         return [elementType, length].filter(v => v !== undefined);
+    }
+
+    clone() {
+        return new MaterialArrayType(
+            this.elementType ? this.elementType.clone() as MaterialValueType<TElement> : undefined,
+            this.length
+        );
     }
 }
 

@@ -9,6 +9,9 @@ namespace HS::Script::Api::UI
     {
         struct Data
         {
+            // Visible width in pixels. 0 means auto-size.
+            float Width = 0.0f;
+
             // Visible height in pixels. 0 means auto-size (no scrolling)
             float Height = 0.0f;
 
@@ -33,6 +36,10 @@ namespace HS::Script::Api::UI
         static bool JSFuncRender(JSContext* cx, u32 argc, JS::Value* vp);
         static bool JSFuncScrollToBottom(JSContext* cx, u32 argc, JS::Value* vp);
 
+        // width property accessors
+        static bool JSGetWidth(JSContext* cx, u32 argc, JS::Value* vp);
+        static bool JSSetWidth(JSContext* cx, u32 argc, JS::Value* vp);
+
         // height property accessors
         static bool JSGetHeight(JSContext* cx, u32 argc, JS::Value* vp);
         static bool JSSetHeight(JSContext* cx, u32 argc, JS::Value* vp);
@@ -48,6 +55,7 @@ namespace HS::Script::Api::UI
         };
 
         static constexpr JSPropertySpec Properties[] = {
+            JS_PSGS("width", JSGetWidth, JSSetWidth, JSPROP_ENUMERATE),
             JS_PSGS("height", JSGetHeight, JSSetHeight, JSPROP_ENUMERATE),
             JS_PSGS("padding", JSGetPadding, JSSetPadding, JSPROP_ENUMERATE),
             JS_PS_END

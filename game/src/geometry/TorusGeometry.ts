@@ -1,5 +1,5 @@
 import {Geometry} from "./Geometry";
-import {Material} from "../assets/Material";
+import {MaterialInstance} from "../assets/MaterialInstance";
 import {vertexBufferLayout} from "../RenderContext";
 
 export interface TorusGeometryOptionsSingleMaterial {
@@ -9,7 +9,7 @@ export interface TorusGeometryOptionsSingleMaterial {
     tubularSegments?: number; // around the tube (default 16)
     arcStart?: number; // start angle around main ring (radians)
     arcLength?: number; // sweep around main ring (radians)
-    material: Material;
+    materialInstance: MaterialInstance;
 }
 
 export interface TorusGeometryOptionsMultiMaterial {
@@ -19,7 +19,7 @@ export interface TorusGeometryOptionsMultiMaterial {
     tubularSegments?: number;
     arcStart?: number;
     arcLength?: number;
-    materials: Material[]; // split by radial segments
+    materialInstances: MaterialInstance[]; // split by radial segments
 }
 
 export type TorusGeometryOptions = TorusGeometryOptionsSingleMaterial | TorusGeometryOptionsMultiMaterial;
@@ -45,18 +45,18 @@ export class TorusGeometry extends Geometry {
         const TAU = Math.PI * 2.0;
         const isClosedArc = Math.abs(arcLength - TAU) < 1e-6;
 
-        // Materials
-        let materials: Material[];
+        // MaterialInstances
+        let materialInstances: MaterialInstance[];
         let multiMaterial = false;
-        if ("material" in options) {
-            materials = [options.material];
+        if ("materialInstance" in options) {
+            materialInstances = [options.materialInstance];
         } else {
-            if (!options.materials || options.materials.length === 0) throw new Error("TorusGeometry requires at least one material");
-            materials = options.materials.slice();
-            multiMaterial = materials.length > 1;
-            // Note: materials slice across radial *segments* (quads), not rings.
-            if (multiMaterial && (radialSegments % materials.length !== 0)) {
-                throw new Error(`When providing multiple materials, radialSegments (${radialSegments}) must be divisible by materials.length (${materials.length})`);
+            if (!options.materialInstances || options.materialInstances.length === 0) throw new Error("TorusGeometry requires at least one materialInstance");
+            materialInstances = options.materialInstances.slice();
+            multiMaterial = materialInstances.length > 1;
+            // Note: materialInstances slice across radial *segments* (quads), not rings.
+            if (multiMaterial && (radialSegments % materialInstances.length !== 0)) {
+                throw new Error(`When providing multiple materialInstances, radialSegments (${radialSegments}) must be divisible by materialInstances.length (${materialInstances.length})`);
             }
         }
 
@@ -73,7 +73,7 @@ export class TorusGeometry extends Geometry {
         const verticesBuffer = new ArrayBuffer(vertexCount * vertexBufferLayout.stride);
         const indicesBuffer = new ArrayBuffer(indexCount * Uint32Array.BYTES_PER_ELEMENT);
 
-        super(verticesBuffer, indicesBuffer, materials);
+        super(verticesBuffer, indicesBuffer, materialInstances);
 
         const indicesArray = new Uint32Array(this.indices);
         let nextVertex = 0;
@@ -126,7 +126,7 @@ export class TorusGeometry extends Geometry {
         }
 
         // Material slicing bookkeeping (based on segment index i)
-        const materialCount = materials.length;
+        const materialCount = materialInstances.length;
         const sliceWidth = multiMaterial ? (segmentCount / materialCount) : segmentCount;
         const matStart: number[] = new Array(materialCount).fill(-1);
         const matCount: number[] = new Array(materialCount).fill(0);

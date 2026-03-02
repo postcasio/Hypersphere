@@ -8,8 +8,9 @@
 
 namespace HS::Script::Api::UI
 {
-    static bool ParseOptions(JSContext* cx, JS::HandleValue arg, float& outHeight, JS::Heap<JSObject*>& outPaddingObj, string& outError)
+    static bool ParseOptions(JSContext* cx, JS::HandleValue arg, float& outWidth, float& outHeight, JS::Heap<JSObject*>& outPaddingObj, string& outError)
     {
+        outWidth = 0.0f;
         outHeight = 0.0f;
         outPaddingObj = JS::Heap<JSObject*>{nullptr};
         outError.clear();
@@ -21,6 +22,12 @@ namespace HS::Script::Api::UI
         }
 
         JS::RootedObject opts(cx, &arg.toObject());
+        if (!JSHelper2::ReadPropOptionalFloat(cx, opts, "width", outWidth))
+        {
+            outError = "width must be a number";
+            return false;
+        }
+
         if (!JSHelper2::ReadPropOptionalFloat(cx, opts, "height", outHeight))
         {
             outError = "height must be a number";
@@ -32,6 +39,11 @@ namespace HS::Script::Api::UI
         {
             outError = "padding must be a Vec2";
             return false;
+        }
+
+        if (outWidth < 0.0f)
+        {
+            outWidth = 0.0f;
         }
 
         if (outHeight < 0.0f)
@@ -92,28 +104,35 @@ namespace HS::Script::Api::UI
         {
             JS::RootedValue v(cx, args.get(0));
             string parseError;
+            float parsedWidth = 0.0f;
             float parsedHeight = 0.0f;
             JS::Heap<JSObject*> parsedPaddingObj{nullptr};
 
-            if (!ParseOptions(cx, v, parsedHeight, parsedPaddingObj, parseError))
+            if (!ParseOptions(cx, v, parsedWidth, parsedHeight, parsedPaddingObj, parseError))
             {
                 JS_ReportErrorUTF8(cx, "UIScrollableContainer: %s", parseError.c_str());
                 return false;
             }
 
+            auto* inst = FromObject(thisObj);
+            auto* data = inst->GetData();
+
+            if (parsedWidth > 0.0f)
+            {
+                data->Width = parsedWidth;
+            }
+
             if (parsedHeight > 0.0f)
             {
-                auto* inst = FromObject(thisObj);
-                auto* data = inst->GetData();
                 data->Height = parsedHeight;
             }
 
             // set padding if provided / parsed; otherwise create default Vec2 wrapper (8,8)
-            auto* inst = FromObject(thisObj);
-            auto* data = inst->GetData();
+            auto* inst2 = FromObject(thisObj);
+            auto* data2 = inst2->GetData();
             if (parsedPaddingObj)
             {
-                data->Padding = parsedPaddingObj;
+                data2->Padding = parsedPaddingObj;
             }
             else
             {
@@ -124,7 +143,7 @@ namespace HS::Script::Api::UI
                     JS_ReportErrorUTF8(cx, "UIScrollableContainer: failed to create default padding Vec2");
                     return false;
                 }
-                data->Padding = Api::Vec2::AsObject(defaultWrap);
+                data2->Padding = Api::Vec2::AsObject(defaultWrap);
             }
 
             // Also accept optional `children` array in options
@@ -159,6 +178,34 @@ namespace HS::Script::Api::UI
         }
 
         args.rval().setObject(*thisObj);
+        return true;
+    }
+
+    bool UIScrollableContainer::JSGetWidth(JSContext* cx, u32 argc, JS::Value* vp)
+    {
+        JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
+        JS::RootedObject thisObj(cx, args.thisv().toObjectOrNull());
+
+        auto* data = FromObject(thisObj)->GetData();
+        args.rval().setDouble(static_cast<double>(data->Width));
+        return true;
+    }
+
+    bool UIScrollableContainer::JSSetWidth(JSContext* cx, u32 argc, JS::Value* vp)
+    {
+        JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
+        JS::RootedObject thisObj(cx, args.thisv().toObjectOrNull());
+
+        auto* data = FromObject(thisObj)->GetData();
+
+        if (!JSHelper2::ReadArgFloat(cx, args, 0, data->Width))
+        {
+            JS_ReportErrorUTF8(cx, "width must be a float");
+            return false;
+        }
+
+        if (data->Width < 0.0f) data->Width = 0.0f;
+        args.rval().setUndefined();
         return true;
     }
 
@@ -275,7 +322,7 @@ namespace HS::Script::Api::UI
 
         ImGui::PushID("uiscroller");
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(pad.x, pad.y));
-        if (!ImGui::BeginChild("##uiscroller", ImVec2(0.0f, data->Height), ImGuiChildFlags_Border))
+        if (!ImGui::BeginChild("##uiscroller", ImVec2(data->Width, data->Height), ImGuiChildFlags_Border))
         {
             ImGui::EndChild();
             ImGui::PopStyleVar();

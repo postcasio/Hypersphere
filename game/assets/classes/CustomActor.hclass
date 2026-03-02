@@ -1,0 +1,36 @@
+{
+  "name": "CustomActor",
+  "script": {
+    "code": "const parentCtor = await game.library.loadAsset(Class, new AssetID('6d05d9dd-384d-4d8a-9ff6-7800651651a9'));\nexport class NewActorClass extends parentCtor {}"
+  },
+  "parent": "6d05d9dd-384d-4d8a-9ff6-7800651651a9",
+  "methods": [
+    {
+      "name": "getName",
+      "returnType": {
+        "id": "dbccf2b0-a4d6-4a73-8b80-ead70a9ac3a5",
+        "args": {}
+      },
+      "arguments": [],
+      "graph": {
+        "nextId": 1,
+        "nodes": [],
+        "edges": []
+      }
+    },
+    {
+      "name": "NewMethod",
+      "returnType": {
+        "id": "695d3c52-3879-4a9c-b92c-cce8a4285d05",
+        "args": {}
+      },
+      "arguments": [],
+      "graph": {
+        "nextId": 1,
+        "nodes": [],
+        "edges": []
+      }
+    }
+  ],
+  "properties": []
+}

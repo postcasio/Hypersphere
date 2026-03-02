@@ -2,6 +2,7 @@ import {Asset} from "./Asset";
 import {AssetID} from "./AssetID";
 import {Library} from "../library/Library";
 import type {MaterialFunction} from "./MaterialFunction";
+import {MaterialLibraryLoader} from "./loaders/MaterialLibrary";
 
 export interface MaterialLibraryDirectoryNodeData {
     /** Child folders keyed by folder name. */
@@ -83,7 +84,13 @@ export interface MaterialLibraryOptions {
     tree?: MaterialLibraryTree;
 }
 
-@Library.asset
+@Library.assetClassRegistry.register({
+    id: new AssetID('9ce8bb3e-4136-4678-8a27-d3c4b1e0d7b3'),
+    name: 'MaterialLibrary',
+    description: 'A collection of MaterialFunction assets.',
+    loader: new MaterialLibraryLoader(),
+    icon: UIIcon.PhotoAlbum
+})
 export class MaterialLibrary extends Asset {
     functions: MaterialFunction[];
     tree: MaterialLibraryTree;
